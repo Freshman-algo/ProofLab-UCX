@@ -1,0 +1,5 @@
+# Value discovery matrix
+For a real or hypothetical offer record segment, buyer, recurring job, current substitute, measured pain or desired outcome, evidence of urgency, why this offer would beat the substitute, delivery cost, and evidence of willingness to pay.
+- Relief: save time, reduce cost or errors, protect a valuable resource. Desire: identity, convenience, experience, belonging, enjoyment. These are prompts for inquiry, not a complete pricing theory.
+- Ask what buyers already do/pay, what compromises they accept and what would make them switch. Distinguish a differentiating feature from a customer-valued outcome. A deliberate tradeoff is useful only if evidence shows it unlocks more valuable benefit.
+- Compare one bounded pilot, existing/manual substitute, and proposed product. Predefine success threshold, cost ceiling and stop condition. Report interview/interest, accepted scope, receipt and repeat purchase as distinct evidence. No claim of market validation from a video, mock test or unverified testimonial. No outreach or spend merely by running this worksheet.

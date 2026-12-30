@@ -1,0 +1,41 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "author": {
+    "name": "Uche Labs"
+  },
+  "description": "Research eliminates confident noise: turn sources into evidence, testable agent rules, independent reviews and measurable business outcomes.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "brandColor": "#8B00FF",
+        "capabilities": [
+          "Interactive"
+        ],
+        "category": "Productivity",
+        "composerIcon": "./assets/prooflab.svg",
+        "defaultPrompt": [
+          "Research this material. Extract claims, promising features and tests.",
+          "Build a proof plan, then independently review the evidence.",
+          "Turn the business problem into a measurable experiment."
+        ],
+        "developerName": "Uche Labs",
+        "displayName": "ProofLab",
+        "logo": "./assets/prooflab.svg",
+        "longDescription": "A research-to-proof toolkit for agents and business. Ingest transcripts, verify claims, design acceptance tests, challenge evidence, capture regressions and measure verified outcomes. Workflow skills with an optional local evidence-structure checker; no new external service or autonomous execution.",
+        "shortDescription": "Research. Build. Prove."
+      }
+    }
+  },
+  "keywords": [
+    "research",
+    "verification",
+    "agents",
+    "business",
+    "evidence",
+    "regression"
+  ],
+  "name": "prooflab",
+  "version": "0.2.0",
+  "license": "MIT",
+  "repository": "https://github.com/Freshman-algo/ProofLab-UCX"
+}

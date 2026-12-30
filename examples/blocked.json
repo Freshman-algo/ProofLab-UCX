@@ -1,0 +1,22 @@
+{
+  "objective": "Check a disposable mock form",
+  "environment": "isolated synthetic fixture",
+  "version": "fixture-1",
+  "builder": "fixture-builder",
+  "criteria": [
+    {
+      "id": "C1",
+      "expected": "one record",
+      "actual": "not measured",
+      "status": "not-run",
+      "evidence": "none"
+    }
+  ],
+  "review_required": true,
+  "review": {
+    "reviewer": "fixture-reviewer",
+    "status": "pending",
+    "evidence": "fictional review.md"
+  },
+  "irreversible": false
+}
