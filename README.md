@@ -17,25 +17,83 @@ A build passing is not proof of the user's outcome. A confident model is not pro
 | Business Evidence | Validate customer problems, willingness to pay and measured results |
 | Operator | Route tasks and prepare portable evidence checkpoints |
 
-## Start in five minutes
+## Start with any coding assistant
 
-1. Choose a real task or an isolated fixture. Clone or download this repository.
-2. In a coding assistant that can read local files, ask:
-   > Read `skills/prooflab-operator/SKILL.md`. Use ProofLab to assess this task: [goal]. Give the most important assumption, the smallest useful test, acceptance criteria, evidence and what remains unproven. Don't execute external actions.
-3. Invoke one of the relevant skills directly by pointing the assistant at its `SKILL.md`. If your host supports skill/plugin installation, use its own documented installation workflow. The manifests are provided for compatible hosts; not every host is verified.
-4. Record the proof using the evidence record structure below. A reviewer should reproduce or verify the underlying evidence, not only read the builder's summary.
+Clone or download the repository. Ask your assistant to read the operator, the relevant skill, and its linked references. No install is required for this file-reading workflow.
 
-No API key, account connection, hosted service, model download or background automation is required to read these workflows. The optional validator requires Python 3 and uses only the standard library.
+## Use it in ChatGPT
 
-## Run the example locally
+These steps follow OpenAI's [packaging guide](https://developers.openai.com/plugins/build/plugins). **They have not yet been tested in ChatGPT.**
 
-From repository root:
+**Quickest, no install:** attach `skills/prooflab-operator/SKILL.md`, the skill you need and any linked references required for the task to a chat, then use the prompt below.
+
+**As a local plugin (ChatGPT desktop app):**
+
+1. Copy this folder to `~/.codex/plugins/prooflab`.
+2. Create `~/.agents/plugins/marketplace.json` (if it exists, append the entry rather than replacing your marketplace). The source path is relative to the marketplace root, not the JSON file location:
+
+```json
+{
+  "name": "personal",
+  "plugins": [
+    {
+      "name": "prooflab",
+      "source": {"source": "local", "path": "./.codex/plugins/prooflab"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
+    }
+  ]
+}
+```
+
+3. Restart the app, install ProofLab from the Plugins Directory and open a new chat.
+
+## First task
+
+> Use ProofLab. A developer says "the signup form is fixed, all tests pass". No one has submitted the form. Give the most important assumption, the smallest useful test, acceptance criteria and what remains unproven. Don't execute external actions.
+
+A good answer says user-journey readiness is **not proven**, asks for a sandbox submission that creates exactly one record, and does not claim to have run it.
+
+## Evidence record
+
+```json
+{
+  "objective": "Check a disposable mock form",
+  "environment": "isolated synthetic fixture",
+  "version": "fixture-1",
+  "builder": "fixture-builder",
+  "criteria": [
+    {
+      "id": "C1",
+      "expected": "one record",
+      "actual": "one record",
+      "status": "pass",
+      "evidence": "fictional fixture.log:1"
+    }
+  ],
+  "review_required": true,
+  "review": {
+    "reviewer": "fixture-reviewer",
+    "status": "accept",
+    "evidence": "fictional review.md"
+  },
+  "irreversible": false
+}
+```
+
+Criteria status: `pass`, `fail`, `not-run` or `blocked`. Review status: `accept`, `reject` or `pending`. Irreversible work also needs `"approval": {"status": "approved", "scope": "...", "evidence": "..."}`. Any supplied review must be a complete distinct accepted review. Older 0.2.0 approval records lack an explicit status: verify the original authorization before migrating; do not assume approval.
+
+## Run the checker
+
+Requires Python 3, standard library only. From the repository root (use `python3` if `python` is missing):
+
 ```sh
 python skills/proof-plan/scripts/validate_proof.py examples/structure-ready.json
 python skills/proof-plan/scripts/validate_proof.py examples/blocked.json
-python -m unittest discover -s skills/proof-plan/scripts -p 'test_*.py'
+python -m unittest discover -s skills/proof-plan/scripts -p "test_*.py"
 ```
-The first JSON fixture exits 0, meaning its **structure** is ready for a review. The second exits 1 because an acceptance criterion has not been run. Both are fictional fixtures; neither proves any real system works. The checker never validates evidence authenticity, reviewer independence or permission to act.
+
+The first exits 0, the second exits 1. Exit 0 means the record is well formed, **not** that the work is correct. Do not use it alone as a release gate.
 
 ## Contributing
 
@@ -43,6 +101,6 @@ Start with one reproducible problem. Show a minimal failing case, a narrow chang
 
 ## Scope and limitations
 
-This is the initial public framework derived from ProofLab 0.2.0. All examples are synthetic. The optional validator checks structure only. Workflow behavior can vary by model and host; the skills do not themselves enforce permissions, provide persistent memory, or guarantee correctness or profitability. Report only checks actually run.
+This is the ProofLab 0.3.0 candidate, derived from the public 0.2.0 framework. The new behavioral evaluation cases are defined in `evals/evals.json` and remain not run in a fresh host. The validator changes are exercised by the local regression tests; the ChatGPT install path is not host-tested. All examples are synthetic. The optional validator checks structure only. Workflow behavior can vary by model and host; the skills do not themselves enforce permissions, provide persistent memory, or guarantee correctness or profitability. Report only checks actually run.
 
 Licensed under MIT. See [LICENSE](LICENSE).

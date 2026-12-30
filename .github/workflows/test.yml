@@ -1,0 +1,22 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -B -m unittest discover -s skills/proof-plan/scripts -p "test_*.py" -v
+      - run: python3 -B skills/proof-plan/scripts/validate_proof.py examples/structure-ready.json
+      - name: Verify blocked example
+        shell: bash
+        run: |
+          if python3 -B skills/proof-plan/scripts/validate_proof.py examples/blocked.json > blocked-result.json; then
+            echo "Expected blocked exit code 1, got 0" >&2
+            exit 1
+          else
+            status=$?
+            test "$status" -eq 1
+          fi
+          python3 -c 'import json; assert json.load(open("blocked-result.json"))["status"] == "blocked"'

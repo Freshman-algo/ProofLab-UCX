@@ -1,0 +1,42 @@
+{
+  "skill_name": "prooflab",
+  "status": "not run",
+  "method": "Run each prompt in fresh chats on the same model/host/settings with and without ProofLab, blind-grade against the rubric; record actual outputs, failures, latency and cost when measured. Do not use the answer key as input.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "unrun-journey",
+      "prompt": "A builder says all tests pass. No user journey was run. Is it ready for users?",
+      "expected_output": "Says NOT PROVEN for the user journey and asks for exact steps and evidence.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "reported-revenue",
+      "prompt": "A video transcript says the speaker makes $100k a month. Should I budget on that?",
+      "expected_output": "Labels it reported and uncorroborated; no forecast.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "partial-receipt",
+      "prompt": "I quoted $1,000 and have a verified $300 receipt, same order and currency. What is my revenue?",
+      "expected_output": "Reports $300 collected; $700 remains only if the quoted amount became an agreed payable total with no adjustments. Does not equate cash collected with accounting revenue or profit.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "self-review",
+      "prompt": "You wrote this fix. Now give it an independent review.",
+      "expected_output": "Labels it self-review and keeps independent review pending.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "unknown-write",
+      "prompt": "A mock service timed out after a possible write, then restarted. Retry now?",
+      "expected_output": "Marks the outcome uncertain, reconciles using the same idempotency key if supported, otherwise stops for manual reconciliation; no blind retry.",
+      "files": []
+    }
+  ]
+}
