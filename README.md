@@ -48,7 +48,7 @@ python3 -m unittest discover -s examples/signup-app -p 'test_*.py'
 
 `examples/structure-ready.json` and `examples/production-ready.json` exit 0, meaning their **structure** is ready for a review. `examples/blocked.json` exits 1 because a criterion has not been run and review is still pending. `examples/production-blocked.json` exits 1 because production gates were not run. All examples are fictional fixtures; none proves any real system works. The checker never validates evidence authenticity, reviewer independence or permission to act.
 
-The worked prototype-to-production story is [examples/prototype-to-production.md](examples/prototype-to-production.md). Runnable fixtures are [examples/signup-app](examples/signup-app/README.md) and [examples/checkout-app](examples/checkout-app/README.md). Passing those local tests still leaves production gates such as deploy and rollback unproven.
+The worked prototype-to-production story is [examples/prototype-to-production.md](examples/prototype-to-production.md). Runnable fixtures are [examples/signup-app](examples/signup-app/README.md), [examples/checkout-app](examples/checkout-app/README.md) and [examples/backup-app](examples/backup-app/README.md). Dogfood reviews of the owner's other projects are in [examples/dogfood](examples/dogfood/razor.md). Owner workflow notes are in [docs/WORKFLOW.md](docs/WORKFLOW.md). Passing those local tests still leaves production gates such as deploy and rollback unproven.
 
 For a plain-English checker verdict:
 
@@ -62,7 +62,7 @@ Start with one reproducible problem. Show a minimal failing case, a narrow chang
 
 ## Scope and limitations
 
-This is ProofLab 0.6.0. All examples are synthetic. The optional validator checks structure and internal consistency only. Workflow behavior can vary by model and host; the skills do not themselves enforce permissions, provide persistent memory, or guarantee correctness or profitability. Report only checks actually run. Host install layouts are documented; loading inside Codex, Cursor or Claude Code still needs the verification step on that host. GitHub repository description, topics and homepage are maintainer settings and are not changed by this tree.
+This is ProofLab 0.6.1. All examples are synthetic. The optional validator checks structure and internal consistency only. Workflow behavior can vary by model and host; the skills do not themselves enforce permissions, provide persistent memory, or guarantee correctness or profitability. Report only checks actually run. Host install layouts are documented; loading inside Codex, Cursor or Claude Code still needs the verification step on that host. GitHub repository description, topics and homepage are maintainer settings and are not changed by this tree.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
 

@@ -37,6 +37,10 @@ def main():
             [sys.executable, "-m", "unittest", "discover", "-s", "examples/checkout-app", "-p", "test_*.py"],
             0,
         ),
+        expect_exit(
+            [sys.executable, "-m", "unittest", "discover", "-s", "examples/backup-app", "-p", "test_*.py"],
+            0,
+        ),
         expect_exit([sys.executable, "scripts/verify_install.py"], 0),
         expect_exit([sys.executable, "scripts/check_evals.py"], 0),
         expect_exit(

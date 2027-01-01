@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.1 - 2027-01-01
+
+Dogfood and workflow release after 0.6.0. This version is not a GitHub Release and is not listed on a plugin marketplace.
+
+- Add read-only dogfood findings for Razor and UcheX under `examples/dogfood/`.
+- Add `docs/WORKFLOW.md` for an owner who briefs AI coding agents.
+- Teach production-readiness to adapt gates for research labs and tester-only engines.
+- Add a backup/restore fixture and include it in the self-check.
+
 ## 0.6.0 - 2027-01-01
 
 Production-readiness upgrade after 0.5.0. This version is not a GitHub Release and is not listed on a plugin marketplace.

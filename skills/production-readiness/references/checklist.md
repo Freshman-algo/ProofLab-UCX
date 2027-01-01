@@ -23,3 +23,14 @@ Declare scope in the evidence record:
 Each must be an explicit boolean. A true flag makes the matching extra gate required.
 
 Status values: `pass`, `fail`, `not-run`, `blocked`. Unknown is not pass.
+
+## Non-web systems
+For a research lab or tester-only engine, keep the same evidence rule and change the question:
+- tests: did the documented command reproduce on a clean checkout?
+- secrets: are credentials, account exports and private data out of Git?
+- error handling: does a failed or sealed check fail closed?
+- logging: can a later reviewer see what ran?
+- deploy: is the current commit the one that was qualified?
+- rollback: can the previous safe default be restored?
+- payments: for trading or cash, are simulated results kept separate from live money?
+A crashed command is not a STOP, PASS or GO verdict.
