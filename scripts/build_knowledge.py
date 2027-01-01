@@ -141,7 +141,14 @@ RECORDS = [
         "kind": "rule",
         "source_path": "scripts/claim_board.py",
         "instruction": "When is UcheX gate says STOP supported?",
-        "response": "When gate JSON has decision STOP. GO contradicts that claim. Missing gate output is UNPROVEN. A STOP decision is a research stop, not a trading approval.",
+        "response": "When gate JSON has decision STOP. GO contradicts that claim. If lab/gate.py cannot run, the claim is UNPROVEN and the reason names the failure and --uchex-python. A STOP decision is a research stop, not a trading approval.",
+    },
+    {
+        "id": "uchex-python-option",
+        "kind": "howto",
+        "source_path": "docs/howto/claim-board.md",
+        "instruction": "Which Python runs UcheX lab/gate.py from the claim board?",
+        "response": "Pass --uchex-python PATH. If it is omitted, the claim board looks for a UcheX .venv or venv interpreter, then uses the current interpreter. ProofLab's own interpreter may lack numpy.",
     },
     {
         "id": "invention-not-filing",

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.3 - 2027-01-01
+
+Claim-board interpreter fix after 0.7.2. This version is not a GitHub Release and is not listed on a plugin marketplace.
+
+- Add `--uchex-python` so UcheX `lab/gate.py` can run with the UcheX interpreter.
+- Auto-detect a UcheX `.venv` or `venv` interpreter before falling back to the current interpreter.
+- When the gate cannot run, keep the STOP claim UNPROVEN and name the real failure.
+
 ## 0.7.2 - 2027-01-01
 
 Documentation and knowledge-record release after 0.7.1. This version is not a GitHub Release and is not listed on a plugin marketplace.
