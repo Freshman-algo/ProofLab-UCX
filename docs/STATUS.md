@@ -1,7 +1,7 @@
 # ProofLab status
 
 Last updated: 2027-01-01
-Commit: `d2d59beb4017aa548a45ce350d51285b2f6cd664`
+Commit: `f5b8feb7ad8e0549e6f04ab154644b06914b9de7`
 
 ## Current state
 
@@ -44,6 +44,10 @@ These results were reported for earlier commits. They have not been re-run on th
 4. Keep `docs/STATUS.md` and the knowledge records current at the end of each session.
 
 ## Session log
+
+### 2027-01-01 · `f5b8feb`
+
+- Added `docs/STATUS.md`, the AGENTS.md start/end handoff rules, and `templates/STATUS.template.md`.
 
 ### 2027-01-01 · `1ade4e6`
 
