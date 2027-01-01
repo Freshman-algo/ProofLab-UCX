@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Freshman-algo/ProofLab-UCX/schemas/knowledge-record.schema.json",
+  "title": "Knowledge record",
+  "description": "One instruction/response pair for ProofLab, and reusable by Razor and UcheX. Records must not contain secrets, emails, or account numbers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "instruction", "response", "source_path", "source_commit", "kind"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "instruction": { "type": "string", "minLength": 1 },
+    "response": { "type": "string", "minLength": 1 },
+    "source_path": { "type": "string", "minLength": 1 },
+    "source_commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "kind": {
+      "type": "string",
+      "enum": ["howto", "rule", "limit", "history", "license"]
+    }
+  }
+}
