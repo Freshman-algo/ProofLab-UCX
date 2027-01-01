@@ -327,13 +327,37 @@ class TestCli(unittest.TestCase):
     def test_symlink_rejected(self):
         source = self.write_json(sample())
         link = source + ".link"
-        Path(link).symlink_to(source)
+        try:
+            Path(link).symlink_to(source)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(
+                "symlink creation is unavailable on this host "
+                f"({exc}). The checker still refuses symlink evidence paths "
+                "on Linux and macOS, where this test can create a link."
+            )
         self.addCleanup(lambda: Path(link).unlink(missing_ok=True))
         result = run_cli(link)
         self.assertEqual(result.returncode, 1)
         payload = json.loads(result.stdout)
         self.assertTrue(any("symlink" in error for error in payload["errors"]))
         self.assertEqual(result.stderr, "")
+
+    def test_symlink_creation_failure_is_skipped(self):
+        source = self.write_json(sample())
+        link = source + ".link"
+
+        def refuse(_self, _target):
+            raise OSError(1314, "A required privilege is not held by the client")
+
+        original = Path.symlink_to
+        Path.symlink_to = refuse
+        try:
+            with self.assertRaises(unittest.SkipTest) as raised:
+                self.test_symlink_rejected()
+        finally:
+            Path.symlink_to = original
+        self.assertIn("symlink creation is unavailable", str(raised.exception))
+        self.assertFalse(Path(link).exists())
 
     def test_latin1_encoding_message(self):
         handle = tempfile.NamedTemporaryFile("wb", suffix=".json", delete=False)
