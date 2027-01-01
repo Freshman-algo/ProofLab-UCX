@@ -1,0 +1,12 @@
+{
+  "schema": "prooflab-ci/1",
+  "records": [
+    {
+      "repo": "ProofLab-UCX",
+      "branch": "main",
+      "commit": "fixture",
+      "conclusion": "success",
+      "url": "https://github.com/Freshman-algo/ProofLab-UCX/actions"
+    }
+  ]
+}

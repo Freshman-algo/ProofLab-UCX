@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Freshman-algo/ProofLab-UCX/schemas/claim-board.schema.json",
+  "title": "ProofLab claim board",
+  "description": "A claim without matching evidence is UNPROVEN. A transcript or article can support what a source said, not that the underlying result is true.",
+  "type": "object",
+  "required": ["schema", "project", "claims"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "prooflab-claim-board/1" },
+    "project": { "type": "string", "minLength": 1 },
+    "limitation": { "type": "string" },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "title"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "enum": ["youtube", "article", "transcript", "qualification", "trace", "gate", "ci", "report"] },
+          "title": { "type": "string" },
+          "url": { "type": "string" },
+          "quote": { "type": "string" },
+          "path": { "type": "string" },
+          "limitation": { "type": "string" }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "claim", "verdict", "evidence"],
+        "properties": {
+          "id": { "type": "string" },
+          "claim": { "type": "string" },
+          "verdict": { "enum": ["SUPPORTED", "CONTRADICTED", "UNPROVEN"] },
+          "scope": { "type": "string" },
+          "reason": { "type": "string" },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind", "status"],
+              "properties": {
+                "kind": { "type": "string" },
+                "status": { "enum": ["present", "missing", "mismatch"] },
+                "path": { "type": "string" },
+                "quote": { "type": "string" },
+                "url": { "type": "string" },
+                "detail": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

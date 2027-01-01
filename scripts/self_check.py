@@ -30,6 +30,14 @@ def main():
             0,
         ),
         expect_exit(
+            [sys.executable, "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"],
+            0,
+        ),
+        expect_exit(
+            [sys.executable, "scripts/claim_board.py", "examples/claim-board/board.json"],
+            0,
+        ),
+        expect_exit(
             [sys.executable, "-m", "unittest", "discover", "-s", "examples/signup-app", "-p", "test_*.py"],
             0,
         ),

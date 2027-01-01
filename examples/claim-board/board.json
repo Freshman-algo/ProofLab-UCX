@@ -1,0 +1,20 @@
+{
+  "schema": "prooflab-claim-board/1",
+  "project": "fixture",
+  "claims": [
+    {"check": "rx2_traces", "folder": "."},
+    {"check": "qualification", "path": "QUALIFICATION.md"},
+    {"check": "gate_json", "path": "gate-stop.json"},
+    {"check": "ci", "id": "prooflab-ci-green", "claim": "ProofLab CI green", "repo": "ProofLab-UCX", "path": "ci-success.json"},
+    {"check": "ci", "id": "uchex-ci-green", "claim": "UcheX CI green", "repo": "UcheX", "path": "ci-success.json"},
+    {
+      "check": "source",
+      "id": "fixture-transcript",
+      "kind": "youtube",
+      "title": "Fixture transcript",
+      "path": "transcript.txt",
+      "quote": "The tester filled every injected request on the December gold sample."
+    },
+    {"check": "missing", "id": "live-profit", "claim": "Razor is profitable on a live account"}
+  ]
+}

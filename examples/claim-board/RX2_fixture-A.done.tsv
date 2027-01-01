@@ -1,0 +1,2 @@
+schema	run_id	source	server	symbol	settings	revision	point	tick_size	currency	decisions	events	d_hash	e_hash	config	contract	lot_min	lot_step	lot_max	build	mode	leverage	valid	reason
+RX2	fixture-A	mt5	Exness-MT5Real21	XAUUSDc	1	fixture	0.001	0.001	USD	0	0	0	0	0	1	0.01	0.01	200	6416	2	100	1	ok
