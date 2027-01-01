@@ -1,0 +1,62 @@
+{
+  "objective": "Prove the local signup fixture creates exactly one user",
+  "environment": "localhost signup-app fixture",
+  "version": "signup-app-0.5.0",
+  "builder": "fixture-builder",
+  "criteria": [
+    {
+      "id": "C1",
+      "expected": "one user",
+      "actual": "one user",
+      "status": "pass",
+      "evidence": "examples/signup-app/test_app.py:test_signup_creates_one_user"
+    },
+    {
+      "id": "C2",
+      "expected": "duplicate email rejected",
+      "actual": "duplicate email rejected",
+      "status": "pass",
+      "evidence": "examples/signup-app/test_app.py:test_duplicate_email_rejected"
+    }
+  ],
+  "review_required": true,
+  "review": {
+    "reviewer": "fixture-reviewer",
+    "status": "accept",
+    "evidence": "examples/signup-app/README.md"
+  },
+  "irreversible": false,
+  "production_required": true,
+  "production": {
+    "tests": {
+      "status": "pass",
+      "check": "Ran signup, duplicate and health tests against localhost",
+      "evidence": "examples/signup-app/test_app.py"
+    },
+    "secrets": {
+      "status": "not-run",
+      "check": "No secret scan recorded for a real deploy target",
+      "evidence": "no run log: fixture has no deploy target"
+    },
+    "error_handling": {
+      "status": "pass",
+      "check": "Missing email returns 400 and duplicate email returns 409",
+      "evidence": "examples/signup-app/test_app.py:test_missing_email_rejected"
+    },
+    "logging": {
+      "status": "not-run",
+      "check": "Fixture suppresses request logs",
+      "evidence": "no run log: logging not inspected"
+    },
+    "deploy": {
+      "status": "not-run",
+      "check": "No staging deploy target",
+      "evidence": "no run log: deploy not executed"
+    },
+    "rollback": {
+      "status": "not-run",
+      "check": "No rollback rehearsal",
+      "evidence": "no run log: rollback not executed"
+    }
+  }
+}
