@@ -1,7 +1,17 @@
 # Optional local evidence-record checker
 When a shell is available and the user authorizes a local proof workflow, run the bundled Python 3 standard-library checker as:
-python path/to/scripts/validate_proof.py evidence.json
-It checks the record and required statuses. Exit 0 means structurally ready for a review, not true or factually verified. Exit 1 means blockers or malformed evidence. It cannot inspect real screenshots/logs, verify independence, validate approvals, or decide to take action. Resolve evidence in its original source separately.
+python3 path/to/scripts/validate_proof.py evidence.json
+It checks record completeness, required statuses, internal consistency and obvious placeholders. Exit 0 means structurally ready for a review, not true or factually verified. Exit 1 means blockers or malformed evidence. It cannot inspect real screenshots/logs, verify independence, validate approvals, or decide to take action. Resolve evidence in its original source separately.
+
+The checker rejects:
+- a `pass` criterion whose `actual` does not match `expected` after trimming
+- placeholder `actual` or `evidence` on a `pass` criterion, such as `none`, `n/a` or `not measured`
+- duplicate JSON keys, which would otherwise hide a `fail` or `reject`
+- irreversible work unless review is required and a distinct reviewer accepted it
+- irreversible work unless `approval.status` is exactly `approved` with non-empty scope and evidence
+- self-review that differs from the builder only by case, spacing, punctuation or format characters
+- `production_required` true unless review is required and the six production gates (`tests`, `secrets`, `error_handling`, `logging`, `deploy`, `rollback`) are present, marked `pass`, and carry a non-placeholder check and evidence pointer
+
 Example synthetic record:
 {
   "objective": "Test a disposable form",
@@ -15,4 +25,4 @@ Example synthetic record:
   "review": {"reviewer":"reviewer-example","status":"accept","evidence":"review.md"},
   "irreversible": false
 }
-If irreversible is true, document explicit scope/approval evidence in approval.scope and approval.evidence; still confirm authorization outside this checker. Don't fabricate identities, approval or evidence. Run test_validate_proof.py for synthetic logic regression only.
+If irreversible is true, set `review_required` to true and document approval as `approval.status`, `approval.scope` and `approval.evidence`. A filled approval object is not real-world authorization. Don't fabricate identities, approval or evidence. Run `python3 -m unittest discover -s skills/proof-plan/scripts -p 'test_*.py'` for synthetic logic regression only.

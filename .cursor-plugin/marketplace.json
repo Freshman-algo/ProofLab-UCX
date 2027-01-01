@@ -1,0 +1,11 @@
+{
+  "name": "prooflab-local",
+  "owner": "Uche Labs",
+  "plugins": [
+    {
+      "name": "prooflab",
+      "source": "./",
+      "description": "Research and verification skills for AI-assisted teams."
+    }
+  ]
+}

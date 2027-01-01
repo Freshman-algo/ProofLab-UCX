@@ -9,7 +9,7 @@
       "expected": "one record",
       "actual": "not measured",
       "status": "not-run",
-      "evidence": "none"
+      "evidence": "no run log: criterion not executed"
     }
   ],
   "review_required": true,

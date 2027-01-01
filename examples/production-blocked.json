@@ -1,0 +1,55 @@
+{
+  "objective": "Decide whether the synthetic signup form can take a first real user",
+  "environment": "builder preview only",
+  "version": "signup-fixture-1",
+  "builder": "fixture-builder",
+  "criteria": [
+    {
+      "id": "C1",
+      "expected": "one signup record",
+      "actual": "preview rendered the form",
+      "status": "fail",
+      "evidence": "fictional preview.png"
+    }
+  ],
+  "review_required": true,
+  "review": {
+    "reviewer": "fixture-reviewer",
+    "status": "pending",
+    "evidence": "fictional production-review.md"
+  },
+  "irreversible": false,
+  "production_required": true,
+  "production": {
+    "tests": {
+      "status": "not-run",
+      "check": "User journey not submitted",
+      "evidence": "no run log: form was not submitted"
+    },
+    "secrets": {
+      "status": "pass",
+      "check": "Preview bundle inspected for key names",
+      "evidence": "fictional secrets-scan.txt:1"
+    },
+    "error_handling": {
+      "status": "not-run",
+      "check": "Failure path not exercised",
+      "evidence": "no run log: timeout path not executed"
+    },
+    "logging": {
+      "status": "not-run",
+      "check": "No production log sink configured",
+      "evidence": "no run log: logging not inspected"
+    },
+    "deploy": {
+      "status": "blocked",
+      "check": "No staging target",
+      "evidence": "preview URL only"
+    },
+    "rollback": {
+      "status": "not-run",
+      "check": "Rollback not rehearsed",
+      "evidence": "no run log: rollback not executed"
+    }
+  }
+}
