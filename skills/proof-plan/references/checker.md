@@ -10,6 +10,7 @@ The checker rejects:
 - irreversible work unless review is required and a distinct reviewer accepted it
 - irreversible work unless `approval.status` is exactly `approved` with non-empty scope and evidence
 - self-review that differs from the builder only by case, spacing, punctuation or format characters
+- `production_required` true unless review is required and the six production gates (`tests`, `secrets`, `error_handling`, `logging`, `deploy`, `rollback`) are present, marked `pass`, and carry a non-placeholder check and evidence pointer
 
 Example synthetic record:
 {

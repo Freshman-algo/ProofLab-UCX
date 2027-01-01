@@ -24,6 +24,14 @@ PLACEHOLDER_IDENTITIES = {
     "notavailable",
     "unassigned",
 }
+PRODUCTION_GATES = (
+    "tests",
+    "secrets",
+    "error_handling",
+    "logging",
+    "deploy",
+    "rollback",
+)
 
 
 def nonempty(value):
@@ -124,6 +132,43 @@ def validate(record):
             or not filled(approval.get("evidence"))
         ):
             errors.append("approval needs status 'approved', scope and evidence")
+    errors.extend(validate_production(record))
+    return errors
+
+
+def validate_production(record):
+    """Require production gates only when the record asks for a production path."""
+    errors = []
+    flag = record.get("production_required")
+    production = record.get("production")
+    if flag is None and production is None:
+        return errors
+    if flag is not None and type(flag) is not bool:
+        errors.append("production_required must be explicit boolean")
+        return errors
+    if flag is False and production is None:
+        return errors
+    if flag is not True and production is not None:
+        errors.append("production gates require production_required true")
+    if flag is True and record.get("review_required") is not True:
+        errors.append("production readiness requires review")
+    if not isinstance(production, dict):
+        errors.append("production readiness gates missing")
+        return errors
+    for gate in PRODUCTION_GATES:
+        item = production.get(gate)
+        if not isinstance(item, dict):
+            errors.append(f"production gate {gate}: missing")
+            continue
+        if item.get("status") != "pass":
+            errors.append(f"production gate {gate}: status must be exactly 'pass'")
+        if not filled(item.get("evidence")):
+            errors.append(f"production gate {gate}: missing or placeholder evidence")
+        if not filled(item.get("check")):
+            errors.append(f"production gate {gate}: missing or placeholder check")
+    extra = sorted(set(production) - set(PRODUCTION_GATES))
+    if extra:
+        errors.append("unknown production gates: " + ", ".join(extra))
     return errors
 
 

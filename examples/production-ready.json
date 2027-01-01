@@ -1,0 +1,55 @@
+{
+  "objective": "Decide whether the synthetic signup form can take a first real user",
+  "environment": "isolated synthetic staging fixture",
+  "version": "signup-fixture-2",
+  "builder": "fixture-builder",
+  "criteria": [
+    {
+      "id": "C1",
+      "expected": "one signup record",
+      "actual": "one signup record",
+      "status": "pass",
+      "evidence": "fictional staging-signup.log:4"
+    }
+  ],
+  "review_required": true,
+  "review": {
+    "reviewer": "fixture-reviewer",
+    "status": "accept",
+    "evidence": "fictional production-review.md"
+  },
+  "irreversible": false,
+  "production_required": true,
+  "production": {
+    "tests": {
+      "status": "pass",
+      "check": "Submitted the signup form once and retried a duplicate email",
+      "evidence": "fictional staging-signup.log:4-9"
+    },
+    "secrets": {
+      "status": "pass",
+      "check": "Searched the fixture repo for key names; no secret values present",
+      "evidence": "fictional secrets-scan.txt:1"
+    },
+    "error_handling": {
+      "status": "pass",
+      "check": "Forced a database timeout and confirmed no partial user row",
+      "evidence": "fictional error-path.log:2"
+    },
+    "logging": {
+      "status": "pass",
+      "check": "Confirmed the timeout wrote a redacted error log with request id",
+      "evidence": "fictional app.log:18"
+    },
+    "deploy": {
+      "status": "pass",
+      "check": "Deployed signup-fixture-2 to the synthetic staging target and hit /health",
+      "evidence": "fictional staging-health.log:1"
+    },
+    "rollback": {
+      "status": "pass",
+      "check": "Rolled staging back to signup-fixture-1 and repeated the health check",
+      "evidence": "fictional rollback.log:3"
+    }
+  }
+}

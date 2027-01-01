@@ -156,6 +156,43 @@ class TestProof(unittest.TestCase):
         del record["review"]
         self.assertEqual(validate(record), [])
 
+    def production_sample(self):
+        record = sample()
+        record["production_required"] = True
+        record["production"] = {
+            gate: {"status": "pass", "check": f"{gate} checked", "evidence": f"{gate}.log"}
+            for gate in (
+                "tests",
+                "secrets",
+                "error_handling",
+                "logging",
+                "deploy",
+                "rollback",
+            )
+        }
+        return record
+
+    def test_production_ready(self):
+        self.assertEqual(validate(self.production_sample()), [])
+
+    def test_production_missing_gate(self):
+        record = self.production_sample()
+        del record["production"]["secrets"]
+        errors = validate(record)
+        self.assertTrue(any("production gate secrets: missing" in error for error in errors))
+
+    def test_production_requires_review(self):
+        record = self.production_sample()
+        record["review_required"] = False
+        errors = validate(record)
+        self.assertTrue(any("production readiness requires review" in error for error in errors))
+
+    def test_production_placeholder_evidence(self):
+        record = self.production_sample()
+        record["production"]["rollback"]["evidence"] = "tbd"
+        errors = validate(record)
+        self.assertTrue(any("production gate rollback" in error for error in errors))
+
 
 class TestCli(unittest.TestCase):
     def write_json(self, payload):
@@ -181,6 +218,19 @@ class TestCli(unittest.TestCase):
         payload = json.loads(result.stdout)
         self.assertEqual(payload["status"], "blocked")
         self.assertTrue(payload["errors"])
+
+    def test_production_ready_example(self):
+        result = run_cli(ROOT / "examples" / "production-ready.json")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "structure_ready_for_review")
+
+    def test_production_blocked_example(self):
+        result = run_cli(ROOT / "examples" / "production-blocked.json")
+        self.assertEqual(result.returncode, 1)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "blocked")
+        self.assertTrue(any("production gate" in error for error in payload["errors"]))
 
     def test_duplicate_json_keys(self):
         path = self.write_json(
