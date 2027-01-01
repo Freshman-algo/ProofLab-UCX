@@ -41,4 +41,4 @@ The first exits 1. The second exits 0 for structure only.
 
 ## 4. Install into a host
 
-Follow [INSTALL.md](INSTALL.md) for Codex, Cursor, Claude Code, or a file-reading assistant. ProofLab does not ship an MCP server. After install, repeat the signup-form question on that host.
+Follow [INSTALL.md](INSTALL.md) for Codex, Cursor, Claude Code, VS Code, or a file-reading assistant. Then read [USAGE.md](USAGE.md). ProofLab does not ship an MCP server. After install, repeat the signup-form question on that host.

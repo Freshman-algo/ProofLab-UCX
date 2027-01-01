@@ -14,7 +14,7 @@ A build passing is not proof of the user's outcome. A confident model is not pro
 | --- | --- |
 | Research Intake | Extract claims, sources, uncertainty and candidate methods |
 | Proof Plan | Define done, challenge assumptions, design tests and compare model costs |
-| Production Readiness | Take a working prototype toward real users: tests, secrets, errors, logs, deploy, rollback |
+| Production Readiness | Take a working prototype toward real users: tests, secrets, errors, logs, deploy, rollback, plus auth, rate limits, backups or payments when those apply |
 | Proof Review | Independently challenge evidence and identify missing proof |
 | Agent Rules | Distill repeatable skills, reproduce failures and bound automation |
 | Business Evidence | Validate customer problems, willingness to pay and measured results |
@@ -22,7 +22,7 @@ A build passing is not proof of the user's outcome. A confident model is not pro
 
 ## Quickstart
 
-See [QUICKSTART.md](QUICKSTART.md) for the five-minute path. Host install steps and verification commands are in [INSTALL.md](INSTALL.md).
+See [QUICKSTART.md](QUICKSTART.md) for the five-minute path. Host install steps are in [INSTALL.md](INSTALL.md). After install, use [USAGE.md](USAGE.md).
 
 1. Clone or download this repository.
 2. Run `python3 scripts/self_check.py`.
@@ -48,7 +48,13 @@ python3 -m unittest discover -s examples/signup-app -p 'test_*.py'
 
 `examples/structure-ready.json` and `examples/production-ready.json` exit 0, meaning their **structure** is ready for a review. `examples/blocked.json` exits 1 because a criterion has not been run and review is still pending. `examples/production-blocked.json` exits 1 because production gates were not run. All examples are fictional fixtures; none proves any real system works. The checker never validates evidence authenticity, reviewer independence or permission to act.
 
-The worked prototype-to-production story is [examples/prototype-to-production.md](examples/prototype-to-production.md). The runnable fixture is [examples/signup-app](examples/signup-app/README.md). Passing those local tests still leaves production gates such as deploy and rollback unproven.
+The worked prototype-to-production story is [examples/prototype-to-production.md](examples/prototype-to-production.md). Runnable fixtures are [examples/signup-app](examples/signup-app/README.md) and [examples/checkout-app](examples/checkout-app/README.md). Passing those local tests still leaves production gates such as deploy and rollback unproven.
+
+For a plain-English checker verdict:
+
+```sh
+python3 skills/proof-plan/scripts/validate_proof.py examples/production-blocked.json --format text
+```
 
 ## Contributing
 
@@ -56,7 +62,7 @@ Start with one reproducible problem. Show a minimal failing case, a narrow chang
 
 ## Scope and limitations
 
-This is ProofLab 0.5.0. All examples are synthetic. The optional validator checks structure and internal consistency only. Workflow behavior can vary by model and host; the skills do not themselves enforce permissions, provide persistent memory, or guarantee correctness or profitability. Report only checks actually run. Host install layouts are documented; loading inside Codex, Cursor or Claude Code still needs the verification step on that host. GitHub repository description, topics and homepage are maintainer settings and are not changed by this tree.
+This is ProofLab 0.6.0. All examples are synthetic. The optional validator checks structure and internal consistency only. Workflow behavior can vary by model and host; the skills do not themselves enforce permissions, provide persistent memory, or guarantee correctness or profitability. Report only checks actually run. Host install layouts are documented; loading inside Codex, Cursor or Claude Code still needs the verification step on that host. GitHub repository description, topics and homepage are maintainer settings and are not changed by this tree.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
 

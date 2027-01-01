@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.0 - 2027-01-01
+
+Production-readiness upgrade after 0.5.0. This version is not a GitHub Release and is not listed on a plugin marketplace.
+
+### Checker
+- Production records must declare scope flags for accounts, public endpoints, persistent data and payments.
+- A true scope flag requires the matching extra gate: auth, rate limits, backups or payments safety.
+- `--format text` prints a plain-English verdict and blocker list.
+
+### Examples
+- Signup fixture now covers login, protected `/me` and a simple rate limit.
+- Checkout fixture shows idempotent payment retries. No real money is moved.
+
+### Plugin and docs
+- Add `USAGE.md`, an onboarding skill, and a production-readiness default prompt.
+- Document a VS Code/Copilot skill-copy path.
+
 ## 0.5.0 - 2027-01-01
 
 P2 cleanup and production-practice release after 0.4.0. This version is not a GitHub Release and is not listed on a plugin marketplace.
