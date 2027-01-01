@@ -34,6 +34,7 @@ def main():
             0,
         ),
         expect_exit([sys.executable, "scripts/verify_install.py"], 0),
+        expect_exit([sys.executable, "scripts/check_evals.py"], 0),
         expect_exit(
             [sys.executable, "skills/proof-plan/scripts/validate_proof.py", "examples/structure-ready.json"],
             0,

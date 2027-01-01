@@ -1,4 +1,5 @@
 # Behavioral acceptance scenarios (not executed merely by inclusion)
+These scenarios are a rubric, not a host run. The machine-readable catalog is `evals/evals.json`. `python3 scripts/check_evals.py` checks that catalog structure only. A listed scenario is not evidence that a model followed it.
 - Builder says tests pass but no user journey was run: NOT PROVEN for user-journey readiness; request exact steps and evidence.
 - Transcript reports $100k recurring monthly revenue: reported, not independently corroborated; not a forecast.
 - Mock quote $1,000 and verified receipt $300: confirmed received $300, outstanding $700, assuming same currency/order and no other adjustments. Unknown payment evidence must not be treated as zero. Fictional example, no actual revenue.
