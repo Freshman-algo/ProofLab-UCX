@@ -4,6 +4,8 @@
 
 ProofLab is a lightweight, open-source research and verification framework for humans and AI-assisted teams. It helps you challenge a premise, define observable acceptance criteria, verify evidence, turn recurring failures into regression checks, and measure actual business outcomes. Prototype work is easy to demo; production work needs proof. ProofLab is not an autonomous agent or an execution service.
 
+This repository is ProofLab UCX from Uche Labs. It is not the unrelated zero-knowledge benchmarking project at [prooflab.dev](https://prooflab.dev/).
+
 ## Why use it?
 
 A build passing is not proof of the user's outcome. A confident model is not proof of a claim. ProofLab gives you seven repeatable workflows:
@@ -23,7 +25,7 @@ A build passing is not proof of the user's outcome. A confident model is not pro
 See [QUICKSTART.md](QUICKSTART.md) for the five-minute path. Host install steps and verification commands are in [INSTALL.md](INSTALL.md).
 
 1. Clone or download this repository.
-2. Run `python3 scripts/verify_install.py`.
+2. Run `python3 scripts/self_check.py`.
 3. In a coding assistant that can read local files, ask it to read `skills/prooflab-operator/SKILL.md` and assess one real task.
 4. Record the proof in an evidence JSON file and run the checker. A reviewer should reproduce the underlying evidence, not only read the builder's summary.
 
@@ -40,11 +42,13 @@ python3 skills/proof-plan/scripts/validate_proof.py examples/production-ready.js
 python3 skills/proof-plan/scripts/validate_proof.py examples/production-blocked.json
 python3 -m unittest discover -s skills/proof-plan/scripts -p 'test_*.py'
 python3 scripts/verify_install.py
+python3 scripts/self_check.py
+python3 -m unittest discover -s examples/signup-app -p 'test_*.py'
 ```
 
 `examples/structure-ready.json` and `examples/production-ready.json` exit 0, meaning their **structure** is ready for a review. `examples/blocked.json` exits 1 because a criterion has not been run and review is still pending. `examples/production-blocked.json` exits 1 because production gates were not run. All examples are fictional fixtures; none proves any real system works. The checker never validates evidence authenticity, reviewer independence or permission to act.
 
-The worked prototype-to-production story is [examples/prototype-to-production.md](examples/prototype-to-production.md).
+The worked prototype-to-production story is [examples/prototype-to-production.md](examples/prototype-to-production.md). The runnable fixture is [examples/signup-app](examples/signup-app/README.md). Passing those local tests still leaves production gates such as deploy and rollback unproven.
 
 ## Contributing
 
@@ -52,7 +56,7 @@ Start with one reproducible problem. Show a minimal failing case, a narrow chang
 
 ## Scope and limitations
 
-This is ProofLab 0.4.0. All examples are synthetic. The optional validator checks structure and internal consistency only. Workflow behavior can vary by model and host; the skills do not themselves enforce permissions, provide persistent memory, or guarantee correctness or profitability. Report only checks actually run. Host install layouts are documented; loading inside Codex, Cursor or Claude Code still needs the verification step on that host.
+This is ProofLab 0.5.0. All examples are synthetic. The optional validator checks structure and internal consistency only. Workflow behavior can vary by model and host; the skills do not themselves enforce permissions, provide persistent memory, or guarantee correctness or profitability. Report only checks actually run. Host install layouts are documented; loading inside Codex, Cursor or Claude Code still needs the verification step on that host. GitHub repository description, topics and homepage are maintainer settings and are not changed by this tree.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
 

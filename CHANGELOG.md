@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.5.0 - 2027-01-01
+
+P2 cleanup and production-practice release after 0.4.0. This version is not a GitHub Release and is not listed on a plugin marketplace.
+
+### Checker
+- Clearer errors for case-sensitive statuses, encodings, missing files and directories.
+- Refuse symlink evidence paths.
+
+### Skills and evals
+- Add MIT license and compatibility fields, plus stronger skill trigger descriptions.
+- Add `evals/evals.json` and `scripts/check_evals.py`. Catalog checks do not run model evals.
+
+### Examples and self-check
+- Add runnable `examples/signup-app` with journey tests.
+- Add `python3 scripts/self_check.py` as the one-command local check.
+
+### CI and docs
+- CI runs the self-check on Python 3.11 and 3.12.
+- README notes that ProofLab UCX is not the ZK project at prooflab.dev.
+- `plugin.json` now includes a homepage URL.
+
 ## 0.4.0 - 2027-01-01
 
 Hardening and packaging release after the v0.2.0 public framework. This version is not a GitHub Release and is not listed on a plugin marketplace.

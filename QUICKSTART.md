@@ -5,11 +5,10 @@ Five minutes, no account required.
 ## 1. Check the checkout
 
 ```sh
-python3 scripts/verify_install.py
-python3 -m unittest discover -s skills/proof-plan/scripts -p 'test_*.py'
+python3 scripts/self_check.py
 ```
 
-Both commands should exit 0.
+That command should exit 0.
 
 ## 2. Ask for a proof, not a demo
 
@@ -25,7 +24,13 @@ The answer should say user-journey readiness is not proven.
 
 ## 3. If the prototype already demos
 
-Read `skills/production-readiness/SKILL.md` and walk [examples/prototype-to-production.md](examples/prototype-to-production.md). Then run:
+Read `skills/production-readiness/SKILL.md` and walk [examples/prototype-to-production.md](examples/prototype-to-production.md). Run the fixture app checks:
+
+```sh
+python3 -m unittest discover -s examples/signup-app -p 'test_*.py'
+```
+
+Then run:
 
 ```sh
 python3 skills/proof-plan/scripts/validate_proof.py examples/production-blocked.json

@@ -5,10 +5,10 @@ ProofLab is a skills plugin. It does not start a service, and it does not ship a
 Run the layout check first, from the repository root:
 
 ```sh
-python3 scripts/verify_install.py
+python3 scripts/self_check.py
 ```
 
-Exit 0 means the manifests, skill names and local catalogs are consistent. It does not prove a host loaded the plugin. Use the host verification step after each install path.
+Exit 0 means the local self-check passed: tests, fixtures, eval catalog and install layout. It does not prove a host loaded the plugin. Use the host verification step after each install path.
 
 ## Any file-reading assistant
 
