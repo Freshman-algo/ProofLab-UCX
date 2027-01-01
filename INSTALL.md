@@ -92,6 +92,10 @@ test ! -f mcp.json
 
 The layout check reports `mcp` as absent. If a future change adds `mcp.json`, that check fails unless the file declares no servers and contains no secrets.
 
+## Version
+
+All plugin manifests in this checkout should report the same version. `python3 scripts/verify_install.py` fails if they differ.
+
 ## Optional checker
 
 ```sh
