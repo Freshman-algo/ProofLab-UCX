@@ -26,16 +26,18 @@ def load_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def skill_frontmatter_name(skill_md):
+def skill_frontmatter(skill_md):
     lines = skill_md.read_text(encoding="utf-8").splitlines()
+    fields = {}
     if not lines or lines[0].strip() != "---":
-        return None
+        return fields
     for line in lines[1:]:
         if line.strip() == "---":
             break
-        if line.startswith("name:"):
-            return line.split(":", 1)[1].strip().strip('"')
-    return None
+        if ":" in line:
+            key, value = line.split(":", 1)
+            fields[key.strip()] = value.strip().strip('"')
+    return fields
 
 
 def check_skills(errors, expected_names):
@@ -46,9 +48,17 @@ def check_skills(errors, expected_names):
         if not skill_md.is_file():
             errors.append(f"missing {skill_md.relative_to(ROOT)}")
             continue
-        name = skill_frontmatter_name(skill_md)
+        fields = skill_frontmatter(skill_md)
+        name = fields.get("name")
         if name != skill_dir.name:
             errors.append(f"{skill_md.relative_to(ROOT)} name {name!r} does not match directory")
+        description = fields.get("description", "")
+        if not description or len(description) > 1024:
+            errors.append(f"{skill_md.relative_to(ROOT)} description must be 1-1024 characters")
+        if fields.get("license") != "MIT":
+            errors.append(f"{skill_md.relative_to(ROOT)} license must be MIT")
+        if not fields.get("compatibility"):
+            errors.append(f"{skill_md.relative_to(ROOT)} missing compatibility")
         found.append(skill_dir.name)
     missing = [name for name in expected_names if name not in found]
     extra = [name for name in found if name not in expected_names]

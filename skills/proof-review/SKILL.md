@@ -1,6 +1,8 @@
 ---
 name: proof-review
-description: "Use when a builder claims done, when reviewing evidence or code changes independently, or when checking whether a test actually proves the requested outcome."
+description: "Use when a builder claims done, when reviewing evidence or a code change independently, or when checking whether a test actually proves the requested outcome."
+license: MIT
+compatibility: Designed for coding assistants that can read local skill files. No network or extra packages required.
 ---
 # Independent proof review
 If the user wants a fresh reviewer and separate agent/chat is available and authorized, provide only the objective, acceptance criteria, changed artifacts, reproducible evidence and relevant constraints, not the builder's conclusions. Ask for the strongest disconfirming evidence and defects first. Never claim independence if the same session merely reviews its own work; label that a self-review and request a fresh review when needed.

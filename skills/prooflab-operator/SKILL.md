@@ -1,6 +1,8 @@
 ---
 name: prooflab-operator
-description: "Use for general ProofLab requests, agent research workflows, broad engineering/business discussions, or choosing how to turn research into repeatable proof."
+description: "Use for general ProofLab requests, mixed research and engineering tasks, or when choosing which ProofLab skill should turn a claim into repeatable proof."
+license: MIT
+compatibility: Designed for coding assistants that can read local skill files. No network or extra packages required.
 ---
 # ProofLab operator
 Purpose: Research eliminates confident noise. Build carefully. Prove the outcome. Learn from mistakes. The plugin is a cross-project method, not an execution permission or substitute for project-specific rules.

@@ -1,6 +1,8 @@
 ---
 name: proof-plan
-description: "Use to define done, build or review an AI-assisted solution, design user-journey tests, reproduce defects, or produce a proof package for engineering and non-code work."
+description: "Use when defining done, planning an AI-assisted build, designing user-journey tests, reproducing a defect, or producing a proof package for engineering or non-code work."
+license: MIT
+compatibility: Designed for coding assistants that can read local skill files. Optional checker needs Python 3.
 ---
 # Build, then prove
 Building is easy; proofing is not. Start with objective, scope, baseline, impacted users, and a precise definition of done before changing anything. Inspect existing feature map and tests; reuse applicable work. Distinguish research, prototype, integrated, verified, released and measured outcomes.

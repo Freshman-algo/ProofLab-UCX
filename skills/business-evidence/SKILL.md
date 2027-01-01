@@ -1,6 +1,8 @@
 ---
 name: business-evidence
-description: "Use to assess business opportunities, discover workflow problems, plan automation pilots, test demand, compare services with products, and track measurable outcomes."
+description: "Use when assessing a business opportunity, testing demand or willingness to pay, planning an automation pilot, or tracking measured outcomes rather than demo claims."
+license: MIT
+compatibility: Designed for coding assistants that can read local skill files. No network or extra packages required.
 ---
 # Business evidence
 Sell a solved problem, not an impressive tool. Do not treat transcripts, claimed earnings or market hype as validation.

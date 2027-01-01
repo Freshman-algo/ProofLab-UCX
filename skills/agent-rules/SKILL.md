@@ -1,6 +1,8 @@
 ---
 name: agent-rules
-description: "Use to write agent operating rules, turn user corrections into regression checks, design safety gates, and maintain an evidence-based learning ledger."
+description: "Use when writing AGENTS.md or agent rules, turning a user correction into a regression check, designing a safety gate, or deciding whether a workflow is safe to automate."
+license: MIT
+compatibility: Designed for coding assistants that can read local skill files. No network or extra packages required.
 ---
 # Agent rules and regression memory
 Rules must make behavior verifiable, not merely sound confident.

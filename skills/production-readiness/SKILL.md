@@ -1,6 +1,8 @@
 ---
 name: production-readiness
-description: "Use when a prototype works in a demo and someone wants to know whether it can take a real user, including tests, secrets, error handling, logging, deploy and rollback."
+description: "Use when a prototype or vibe-coded demo works and someone asks if it can take a real user, including tests, secrets, error handling, logging, deploy and rollback."
+license: MIT
+compatibility: Designed for coding assistants that can read local skill files. Optional checker needs Python 3.
 ---
 # Prototype to production
 A working demo is not production readiness. Use this skill after a prototype exists and before anyone treats it as ready for real users, real data or a live deploy.
