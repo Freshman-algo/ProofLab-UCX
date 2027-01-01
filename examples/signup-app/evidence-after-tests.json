@@ -36,8 +36,18 @@
   "production": {
     "tests": {
       "status": "pass",
-      "check": "Ran signup, duplicate and health tests against localhost",
+      "check": "Ran signup, duplicate, auth, rate-limit and health tests against localhost",
       "evidence": "examples/signup-app/test_app.py"
+    },
+    "auth": {
+      "status": "pass",
+      "check": "Unsigned /me request returned 401; login token returned the user",
+      "evidence": "examples/signup-app/test_app.py:test_me_requires_auth"
+    },
+    "rate_limits": {
+      "status": "pass",
+      "check": "The sixth signup attempt from one client returned 429",
+      "evidence": "examples/signup-app/test_app.py:test_signup_rate_limit"
     },
     "secrets": {
       "status": "not-run",

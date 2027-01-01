@@ -1,9 +1,19 @@
 """Tiny in-memory signup service for ProofLab production-readiness practice."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import secrets
 from urllib.parse import urlparse
 
 USERS = {}
+SESSIONS = {}
+SIGNUP_ATTEMPTS = {}
+RATE_LIMIT = 5
+
+
+def reset_state():
+    USERS.clear()
+    SESSIONS.clear()
+    SIGNUP_ATTEMPTS.clear()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -18,34 +28,71 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _read_json(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        raw = self.rfile.read(length)
+        return json.loads(raw.decode("utf-8"))
+
     def do_GET(self):
         path = urlparse(self.path).path
         if path == "/health":
             self._send(200, {"status": "ok", "users": len(USERS)})
             return
+        if path == "/me":
+            token = self.headers.get("Authorization", "").removeprefix("Bearer ").strip()
+            email = SESSIONS.get(token)
+            if not email:
+                self._send(401, {"error": "auth required"})
+                return
+            self._send(200, {"email": email})
+            return
         self._send(404, {"error": "not found"})
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path != "/signup":
-            self._send(404, {"error": "not found"})
-            return
-        length = int(self.headers.get("Content-Length", "0"))
-        raw = self.rfile.read(length)
         try:
-            payload = json.loads(raw.decode("utf-8"))
-        except (UnicodeError, json.JSONDecodeError):
+            payload = self._read_json()
+        except (UnicodeError, json.JSONDecodeError, ValueError):
             self._send(400, {"error": "invalid json"})
             return
+        if path == "/signup":
+            self._signup(payload)
+            return
+        if path == "/login":
+            self._login(payload)
+            return
+        self._send(404, {"error": "not found"})
+
+    def _signup(self, payload):
+        client = self.client_address[0]
+        SIGNUP_ATTEMPTS[client] = SIGNUP_ATTEMPTS.get(client, 0) + 1
+        if SIGNUP_ATTEMPTS[client] > RATE_LIMIT:
+            self._send(429, {"error": "rate limited"})
+            return
         email = str(payload.get("email", "")).strip().casefold()
+        password = str(payload.get("password", ""))
         if not email or "@" not in email:
             self._send(400, {"error": "email required"})
+            return
+        if len(password) < 8:
+            self._send(400, {"error": "password too short"})
             return
         if email in USERS:
             self._send(409, {"error": "duplicate email"})
             return
-        USERS[email] = {"email": email}
+        USERS[email] = {"email": email, "password": password}
         self._send(201, {"email": email, "users": len(USERS)})
+
+    def _login(self, payload):
+        email = str(payload.get("email", "")).strip().casefold()
+        password = str(payload.get("password", ""))
+        user = USERS.get(email)
+        if not user or user["password"] != password:
+            self._send(401, {"error": "invalid credentials"})
+            return
+        token = secrets.token_hex(16)
+        SESSIONS[token] = email
+        self._send(200, {"token": token})
 
 
 def make_server(host="127.0.0.1", port=0):
