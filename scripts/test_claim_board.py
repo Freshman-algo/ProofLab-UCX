@@ -8,6 +8,7 @@ from pathlib import Path
 
 from claim_board import (
     build_project_board,
+    detect_uchex_python,
     evaluate_spec,
     score_gate,
     score_rx2_traces,
@@ -110,6 +111,62 @@ class ClaimBoardTests(unittest.TestCase):
 
         row = claim_row("x", "empty", "SUPPORTED", "should flip", [])
         self.assertEqual(row["verdict"], "UNPROVEN")
+
+    def write_fake_uchex(self, folder, gate_source):
+        root = Path(folder)
+        lab = root / "lab"
+        lab.mkdir()
+        (lab / "gate.py").write_text(gate_source, encoding="utf-8")
+        return root
+
+    def test_uchex_python_success_supports_stop(self):
+        with tempfile.TemporaryDirectory() as folder:
+            uchex = self.write_fake_uchex(
+                folder,
+                "import json\nprint(json.dumps({'decision': 'STOP', 'justified': False, 'reasons': ['fixture']}))\n",
+            )
+            board = build_project_board(uchex=uchex, uchex_python=sys.executable)
+        row = next(claim for claim in board["claims"] if claim["id"] == "uchex-gate-stop")
+        self.assertEqual(row["verdict"], "SUPPORTED")
+        self.assertIn("decision=STOP", row["evidence"][0]["quote"])
+
+    def test_gate_failure_reports_missing_numpy(self):
+        with tempfile.TemporaryDirectory() as folder:
+            uchex = self.write_fake_uchex(
+                folder,
+                "raise ModuleNotFoundError(\"No module named 'numpy'\")\n",
+            )
+            board = build_project_board(uchex=uchex, uchex_python=sys.executable)
+        row = next(claim for claim in board["claims"] if claim["id"] == "uchex-gate-stop")
+        self.assertEqual(row["verdict"], "UNPROVEN")
+        self.assertIn("gate.py failed:", row["reason"])
+        self.assertIn("numpy", row["reason"])
+        self.assertIn("--uchex-python", row["reason"])
+        self.assertNotEqual(row["reason"], "No gate decision was available.")
+
+    def test_detect_uchex_python_prefers_venv(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            unix = root / ".venv" / "bin" / "python"
+            windows = root / ".venv" / "Scripts" / "python.exe"
+            unix.parent.mkdir(parents=True)
+            windows.parent.mkdir(parents=True)
+            unix.write_text("", encoding="utf-8")
+            windows.write_text("", encoding="utf-8")
+            detected = detect_uchex_python(root)
+        self.assertEqual(detected, windows)
+
+    def test_cli_uchex_python_option(self):
+        with tempfile.TemporaryDirectory() as folder:
+            uchex = self.write_fake_uchex(
+                folder,
+                "import json\nprint(json.dumps({'decision': 'STOP', 'justified': False}))\n",
+            )
+            result = run_cli(["--uchex", str(uchex), "--uchex-python", sys.executable])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        board = json.loads(result.stdout)
+        row = next(claim for claim in board["claims"] if claim["id"] == "uchex-gate-stop")
+        self.assertEqual(row["verdict"], "SUPPORTED")
 
 
 if __name__ == "__main__":

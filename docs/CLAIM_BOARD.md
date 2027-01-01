@@ -17,7 +17,10 @@ A transcript or article can support the claim that a source contains a quote. It
 ```sh
 python3 scripts/claim_board.py examples/claim-board/board.json --format text
 python3 scripts/claim_board.py --razor /path/to/Razor --uchex /path/to/UcheX --evidence /path/to/rx2-folder --ci ci.json --format text
+python3 scripts/claim_board.py --uchex /path/to/UcheX --uchex-python /path/to/uchex-python --format text
 ```
+
+`--uchex-python` is the interpreter used to run UcheX `lab/gate.py`. If it is omitted, the claim board auto-detects a UcheX `.venv` or `venv` interpreter, then falls back to the current interpreter.
 
 The JSON schema is [schemas/claim-board.schema.json](../schemas/claim-board.schema.json).
 

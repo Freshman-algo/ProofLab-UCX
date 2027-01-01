@@ -227,14 +227,15 @@ def score_qualification(path):
     return claims
 
 
-def score_gate(payload, path=""):
+def score_gate(payload, path="", failure=""):
     if not isinstance(payload, dict) or "decision" not in payload:
+        reason = failure or "No gate decision was available."
         return claim_row(
             "uchex-gate-stop",
             "UcheX gate says STOP",
             "UNPROVEN",
-            "No gate decision was available.",
-            [evidence_item("gate", "missing", path=path, detail="decision")],
+            reason,
+            [evidence_item("gate", "missing", path=path, detail=reason)],
         )
     decision = payload.get("decision")
     reasons = payload.get("reasons") or []
@@ -265,12 +266,40 @@ def score_gate(payload, path=""):
     )
 
 
-def run_gate(uchex):
+def detect_uchex_python(uchex, explicit=None):
+    if explicit:
+        return Path(explicit)
+    root = Path(uchex)
+    candidates = (
+        root / ".venv" / "Scripts" / "python.exe",
+        root / "venv" / "Scripts" / "python.exe",
+        root / ".venv" / "bin" / "python",
+        root / "venv" / "bin" / "python",
+    )
+    for path in candidates:
+        if path.is_file():
+            return path
+    return Path(sys.executable)
+
+
+def gate_failure_reason(result, interpreter):
+    text = "\n".join(part for part in (result.stderr, result.stdout) if part).strip()
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    cause = lines[-1] if lines else f"exit {result.returncode} from {interpreter}"
+    if "ModuleNotFoundError" in text or "No module named" in text:
+        return f"gate.py failed: {cause}; pass --uchex-python"
+    return f"gate.py failed: {cause}; pass --uchex-python"
+
+
+def run_gate(uchex, uchex_python=None):
     script = Path(uchex) / "lab" / "gate.py"
     if not script.is_file():
-        return None, str(script)
+        return None, str(script), f"gate.py was not found at {script}"
+    interpreter = detect_uchex_python(uchex, uchex_python)
+    if not interpreter.is_file():
+        return None, str(script), f"UcheX Python was not found at {interpreter}; pass --uchex-python"
     result = subprocess.run(
-        [sys.executable, "-B", str(script)],
+        [str(interpreter), "-B", str(script)],
         cwd=str(uchex),
         capture_output=True,
         text=True,
@@ -279,8 +308,10 @@ def run_gate(uchex):
     try:
         payload = json.loads(result.stdout)
     except json.JSONDecodeError:
-        return None, str(script)
-    return payload, str(script)
+        return None, str(script), gate_failure_reason(result, interpreter)
+    if not isinstance(payload, dict) or "decision" not in payload:
+        return None, str(script), gate_failure_reason(result, interpreter)
+    return payload, str(script), ""
 
 
 def score_ci(records, repo, claim_id, claim):
@@ -433,15 +464,15 @@ def find_trace_folder(evidence):
     return Path(evidence) if evidence else None
 
 
-def build_project_board(razor=None, uchex=None, evidence=None, ci=None, sources=None, revision_prefix=""):
+def build_project_board(razor=None, uchex=None, evidence=None, ci=None, sources=None, revision_prefix="", uchex_python=None):
     claims = []
     source_rows = []
     trace_folder = find_trace_folder(evidence)
     claims.append(score_rx2_traces(trace_folder, revision_prefix=revision_prefix))
     claims.extend(score_qualification(find_qualification(razor, evidence)))
     if uchex:
-        payload, gate_path = run_gate(uchex)
-        claims.append(score_gate(payload, gate_path))
+        payload, gate_path, failure = run_gate(uchex, uchex_python)
+        claims.append(score_gate(payload, gate_path, failure))
         source_rows.extend(load_desk_sources(uchex))
     else:
         claims.append(score_gate(None))
@@ -551,6 +582,10 @@ def parse_args(argv):
     parser.add_argument("board", nargs="?", help="Optional claim-board spec JSON")
     parser.add_argument("--razor", help="Razor repository root")
     parser.add_argument("--uchex", help="UcheX repository root")
+    parser.add_argument(
+        "--uchex-python",
+        help="Python interpreter for UcheX lab/gate.py. Default: UcheX .venv or venv, else the current interpreter.",
+    )
     parser.add_argument("--evidence", help="Folder of RX2 traces and optional QUALIFICATION.md")
     parser.add_argument("--ci", help="JSON file of CI records")
     parser.add_argument("--source", action="append", default=[], help="JSON source object or path")
@@ -585,6 +620,7 @@ def main(argv=None):
                 ci=args.ci,
                 sources=load_sources(args.source),
                 revision_prefix=args.revision_prefix,
+                uchex_python=args.uchex_python,
             )
     except (OSError, ValueError, UnicodeError, json.JSONDecodeError) as exc:
         error = {"schema": SCHEMA, "status": "blocked", "errors": [str(exc)], "limitation": LIMITATION}
