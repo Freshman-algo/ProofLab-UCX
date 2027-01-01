@@ -11,6 +11,9 @@ The checker rejects:
 - irreversible work unless `approval.status` is exactly `approved` with non-empty scope and evidence
 - self-review that differs from the builder only by case, spacing, punctuation or format characters
 - `production_required` true unless review is required and the six production gates (`tests`, `secrets`, `error_handling`, `logging`, `deploy`, `rollback`) are present, marked `pass`, and carry a non-placeholder check and evidence pointer
+- symlink paths, directories, files over 1 MiB, and files that are not UTF-8 or UTF-16 JSON
+
+Status values are exact and case-sensitive: criterion `pass`, review `accept`, approval `approved`. `PASS` is blocked.
 
 Example synthetic record:
 {

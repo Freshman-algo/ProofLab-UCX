@@ -276,6 +276,34 @@ class TestCli(unittest.TestCase):
         self.assertEqual(payload["status"], "blocked")
         self.assertEqual(result.stderr, "")
 
+    def test_uppercase_status_message(self):
+        record = sample()
+        record["criteria"][0]["status"] = "PASS"
+        errors = validate(record)
+        self.assertTrue(any("case-sensitive" in error and "PASS" in error for error in errors))
+
+    def test_symlink_rejected(self):
+        source = self.write_json(sample())
+        link = source + ".link"
+        Path(link).symlink_to(source)
+        self.addCleanup(lambda: Path(link).unlink(missing_ok=True))
+        result = run_cli(link)
+        self.assertEqual(result.returncode, 1)
+        payload = json.loads(result.stdout)
+        self.assertTrue(any("symlink" in error for error in payload["errors"]))
+        self.assertEqual(result.stderr, "")
+
+    def test_latin1_encoding_message(self):
+        handle = tempfile.NamedTemporaryFile("wb", suffix=".json", delete=False)
+        with handle:
+            handle.write(b'{"objective":"caf\xe9"}')
+        self.addCleanup(lambda: Path(handle.name).unlink(missing_ok=True))
+        result = run_cli(handle.name)
+        self.assertEqual(result.returncode, 1)
+        payload = json.loads(result.stdout)
+        self.assertTrue(any("UTF-8 or UTF-16" in error for error in payload["errors"]))
+        self.assertEqual(result.stderr, "")
+
     def test_deeply_nested_json(self):
         depth = sys.getrecursionlimit() + 50
         path = self.write_json('{"a":' * depth + "null" + "}" * depth)

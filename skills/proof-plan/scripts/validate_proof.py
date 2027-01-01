@@ -1,6 +1,7 @@
 """Validate evidence-record structure, not evidence truth or authorization."""
 import json
 import sys
+from pathlib import Path
 
 MAX_BYTES = 1_048_576
 PLACEHOLDERS = {
@@ -100,7 +101,7 @@ def validate(record):
                 errors.append(f"criterion {label}: missing actual")
             if not nonempty(item.get("evidence")):
                 errors.append(f"criterion {label}: missing evidence")
-            errors.append(f"criterion {label}: status must be exactly 'pass'")
+            errors.append(status_error(f"criterion {label}", status, "pass"))
         if nonempty(ident):
             normalized = ident.strip().casefold()
             if normalized in ids:
@@ -122,7 +123,10 @@ def validate(record):
             or review.get("status") != "accept"
             or not filled(review.get("evidence"))
         ):
-            errors.append("distinct accepted review record missing (status must be exactly 'accept')")
+            detail = ""
+            if isinstance(review, dict):
+                detail = "; " + status_error("review", review.get("status"), "accept")
+            errors.append("distinct accepted review record missing" + detail)
     if irreversible:
         approval = record.get("approval")
         if (
@@ -131,7 +135,10 @@ def validate(record):
             or not filled(approval.get("scope"))
             or not filled(approval.get("evidence"))
         ):
-            errors.append("approval needs status 'approved', scope and evidence")
+            detail = ""
+            if isinstance(approval, dict):
+                detail = "; " + status_error("approval", approval.get("status"), "approved")
+            errors.append("approval needs status 'approved', scope and evidence" + detail)
     errors.extend(validate_production(record))
     return errors
 
@@ -161,7 +168,7 @@ def validate_production(record):
             errors.append(f"production gate {gate}: missing")
             continue
         if item.get("status") != "pass":
-            errors.append(f"production gate {gate}: status must be exactly 'pass'")
+            errors.append(status_error(f"production gate {gate}", item.get("status"), "pass"))
         if not filled(item.get("evidence")):
             errors.append(f"production gate {gate}: missing or placeholder evidence")
         if not filled(item.get("check")):
@@ -170,6 +177,17 @@ def validate_production(record):
     if extra:
         errors.append("unknown production gates: " + ", ".join(extra))
     return errors
+
+
+def status_error(label, value, expected):
+    if value is None:
+        return f"{label}: status missing; must be exactly {expected!r}"
+    if isinstance(value, str) and value.casefold() == expected and value != expected:
+        return (
+            f"{label}: status must be exactly {expected!r} "
+            f"(got {value!r}; status is case-sensitive)"
+        )
+    return f"{label}: status must be exactly {expected!r} (got {value!r})"
 
 
 def no_duplicate_keys(pairs):
@@ -182,12 +200,29 @@ def no_duplicate_keys(pairs):
 
 
 def load_record(path):
-    with open(path, "rb") as handle:
+    target = Path(path)
+    if target.is_symlink():
+        raise ValueError("evidence path must not be a symlink")
+    if target.is_dir():
+        raise ValueError(f"evidence path is a directory: {path}")
+    if not target.is_file():
+        raise ValueError(f"evidence file not found: {path}")
+    with target.open("rb") as handle:
         raw = handle.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES:
         raise ValueError("evidence file exceeds 1 MiB limit")
     encoding = "utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
-    return json.loads(raw.decode(encoding), object_pairs_hook=no_duplicate_keys)
+    try:
+        text = raw.decode(encoding)
+    except UnicodeError as exc:
+        raise ValueError(
+            "evidence file is not valid UTF-8 or UTF-16 JSON; "
+            f"save the record as UTF-8 ({exc})"
+        ) from exc
+    try:
+        return json.loads(text, object_pairs_hook=no_duplicate_keys)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"evidence file is not valid JSON: {exc}") from exc
 
 
 def result_payload(errors, record=None):
@@ -209,7 +244,7 @@ def main():
     record = None
     try:
         if len(sys.argv) != 2:
-            raise ValueError("provide evidence.json")
+            raise ValueError("provide exactly one evidence.json path")
         record = load_record(sys.argv[1])
         errors = validate(record)
     except RecursionError:
