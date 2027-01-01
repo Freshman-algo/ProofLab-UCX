@@ -1,3 +1,4 @@
+# Copyright (c) 2026-2027 Uchenna Lesedi Manyaka (Uche Labs).
 """Tiny in-memory signup service for ProofLab production-readiness practice."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json

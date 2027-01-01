@@ -1,3 +1,4 @@
+# Copyright (c) 2026-2027 Uchenna Lesedi Manyaka (Uche Labs).
 import tempfile
 import unittest
 from pathlib import Path

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026-2027 Uchenna Lesedi Manyaka (Uche Labs).
 """Score project claims against local evidence. Missing evidence is UNPROVEN.
 
 This adapter reads Razor RX2 traces, qualification records, UcheX gate JSON,

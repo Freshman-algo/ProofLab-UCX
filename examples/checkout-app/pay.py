@@ -1,3 +1,4 @@
+# Copyright (c) 2026-2027 Uchenna Lesedi Manyaka (Uche Labs).
 """Sandbox payment ledger for ProofLab payments-safety practice. No real money."""
 
 CHARGES = {}

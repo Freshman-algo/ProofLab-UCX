@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026-2027 Uchenna Lesedi Manyaka (Uche Labs).
 """Run ProofLab's local checks. Exit 0 only if every required check passes."""
 import json
 import re
@@ -60,6 +61,7 @@ def main():
         ),
         expect_exit([sys.executable, "scripts/verify_install.py"], 0),
         expect_exit([sys.executable, "scripts/check_evals.py"], 0),
+        expect_exit([sys.executable, "scripts/validate_knowledge.py"], 0),
         expect_exit(
             [sys.executable, "skills/proof-plan/scripts/validate_proof.py", "examples/structure-ready.json"],
             0,

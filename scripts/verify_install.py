@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026-2027 Uchenna Lesedi Manyaka (Uche Labs).
 """Verify ProofLab plugin packaging for documented hosts. Does not install anything."""
 import json
 import sys

@@ -1,3 +1,4 @@
+# Copyright (c) 2026-2027 Uchenna Lesedi Manyaka (Uche Labs).
 import unittest
 
 from pay import CHARGES, charge, reset_state

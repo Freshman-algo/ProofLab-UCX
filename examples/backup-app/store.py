@@ -1,3 +1,4 @@
+# Copyright (c) 2026-2027 Uchenna Lesedi Manyaka (Uche Labs).
 """Tiny persistent store with snapshot and restore. Fixture only."""
 import json
 from pathlib import Path

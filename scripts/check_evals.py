@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026-2027 Uchenna Lesedi Manyaka (Uche Labs).
 """Validate the eval catalog structure. Does not run model evals."""
 import json
 import sys

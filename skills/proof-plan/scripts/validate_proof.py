@@ -1,3 +1,4 @@
+# Copyright (c) 2026-2027 Uchenna Lesedi Manyaka (Uche Labs).
 """Validate evidence-record structure, not evidence truth or authorization."""
 import json
 import sys
