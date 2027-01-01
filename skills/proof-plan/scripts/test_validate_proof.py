@@ -1,26 +1,241 @@
+import json
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
+
 from validate_proof import validate
+
+SCRIPT = Path(__file__).with_name("validate_proof.py")
+ROOT = Path(__file__).resolve().parents[3]
+
+
 def sample():
-    return {"objective":"fixture","environment":"mock","version":"v1","builder":"a",
-            "criteria":[{"id":"C1","expected":"one","actual":"one","status":"pass","evidence":"mock.log"}],
-            "review_required":True,"review":{"reviewer":"b","status":"accept","evidence":"review.md"},"irreversible":False}
+    return {
+        "objective": "fixture",
+        "environment": "mock",
+        "version": "v1",
+        "builder": "builder-a",
+        "criteria": [
+            {
+                "id": "C1",
+                "expected": "one",
+                "actual": "one",
+                "status": "pass",
+                "evidence": "mock.log",
+            }
+        ],
+        "review_required": True,
+        "review": {"reviewer": "reviewer-b", "status": "accept", "evidence": "review.md"},
+        "irreversible": False,
+    }
+
+
+def run_cli(path):
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), str(path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
 class TestProof(unittest.TestCase):
-    def test_ready(self): self.assertEqual(validate(sample()),[])
+    def test_ready(self):
+        self.assertEqual(validate(sample()), [])
+
     def test_failed(self):
-        r=sample(); r["criteria"][0]["status"]="fail"; self.assertTrue(validate(r))
+        record = sample()
+        record["criteria"][0]["status"] = "fail"
+        self.assertTrue(validate(record))
+
     def test_not_run(self):
-        r=sample(); r["criteria"][0]["status"]="not-run"; self.assertTrue(validate(r))
+        record = sample()
+        record["criteria"][0]["status"] = "not-run"
+        self.assertTrue(validate(record))
+
     def test_missing_evidence(self):
-        r=sample(); del r["criteria"][0]["evidence"]; self.assertTrue(validate(r))
+        record = sample()
+        del record["criteria"][0]["evidence"]
+        self.assertTrue(validate(record))
+
     def test_duplicate(self):
-        r=sample(); r["criteria"].append(r["criteria"][0].copy()); self.assertTrue(validate(r))
+        record = sample()
+        record["criteria"].append(record["criteria"][0].copy())
+        self.assertTrue(validate(record))
+
     def test_self_review(self):
-        r=sample(); r["review"]["reviewer"]=" A "; self.assertTrue(validate(r))
+        record = sample()
+        record["review"]["reviewer"] = " Builder-A "
+        self.assertTrue(validate(record))
+
     def test_irreversible_missing_approval(self):
-        r=sample(); r["irreversible"]=True; self.assertTrue(validate(r))
+        record = sample()
+        record["irreversible"] = True
+        self.assertTrue(validate(record))
+
     def test_irreversible_record(self):
-        r=sample(); r["irreversible"]=True; r["approval"]={"scope":"mock","evidence":"approval record"}; self.assertEqual(validate(r),[])
+        record = sample()
+        record["irreversible"] = True
+        record["approval"] = {
+            "status": "approved",
+            "scope": "mock",
+            "evidence": "approval record",
+        }
+        self.assertEqual(validate(record), [])
+
     def test_missing_flag(self):
-        r=sample(); del r["irreversible"]; self.assertTrue(validate(r))
-    def test_malformed(self): self.assertTrue(validate([]))
-if __name__ == "__main__": unittest.main()
+        record = sample()
+        del record["irreversible"]
+        self.assertTrue(validate(record))
+
+    def test_malformed(self):
+        self.assertTrue(validate([]))
+
+    def test_contradictory_pass(self):
+        record = sample()
+        record["criteria"][0]["actual"] = "zero"
+        errors = validate(record)
+        self.assertTrue(any("actual does not match expected" in error for error in errors))
+
+    def test_placeholder_evidence(self):
+        record = sample()
+        record["criteria"][0]["evidence"] = "none"
+        errors = validate(record)
+        self.assertTrue(any("placeholder evidence" in error for error in errors))
+
+    def test_placeholder_actual(self):
+        record = sample()
+        record["criteria"][0]["actual"] = "not measured"
+        errors = validate(record)
+        self.assertTrue(any("placeholder actual" in error for error in errors))
+
+    def test_zero_width_self_review(self):
+        record = sample()
+        record["review"]["reviewer"] = "builder-a\u200b"
+        self.assertTrue(validate(record))
+
+    def test_duplicate_criterion_id_normalized(self):
+        record = sample()
+        record["criteria"].append(
+            {
+                "id": " c1 ",
+                "expected": "one",
+                "actual": "one",
+                "status": "pass",
+                "evidence": "mock.log",
+            }
+        )
+        errors = validate(record)
+        self.assertTrue(any("duplicate criterion" in error for error in errors))
+
+    def test_irreversible_requires_review(self):
+        record = sample()
+        record["irreversible"] = True
+        record["review_required"] = False
+        del record["review"]
+        record["approval"] = {
+            "status": "approved",
+            "scope": "mock deploy",
+            "evidence": "approval record",
+        }
+        errors = validate(record)
+        self.assertTrue(any("irreversible work requires review" in error for error in errors))
+
+    def test_approval_requires_status(self):
+        record = sample()
+        record["irreversible"] = True
+        record["approval"] = {"scope": "mock", "evidence": "approval record"}
+        errors = validate(record)
+        self.assertTrue(any("status 'approved'" in error for error in errors))
+
+    def test_review_can_be_skipped_when_reversible(self):
+        record = sample()
+        record["review_required"] = False
+        del record["review"]
+        self.assertEqual(validate(record), [])
+
+
+class TestCli(unittest.TestCase):
+    def write_json(self, payload):
+        handle = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8")
+        with handle:
+            if isinstance(payload, str):
+                handle.write(payload)
+            else:
+                json.dump(payload, handle)
+        self.addCleanup(lambda: Path(handle.name).unlink(missing_ok=True))
+        return handle.name
+
+    def test_structure_ready_example(self):
+        result = run_cli(ROOT / "examples" / "structure-ready.json")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "structure_ready_for_review")
+        self.assertEqual(result.stderr, "")
+
+    def test_blocked_example(self):
+        result = run_cli(ROOT / "examples" / "blocked.json")
+        self.assertEqual(result.returncode, 1)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "blocked")
+        self.assertTrue(payload["errors"])
+
+    def test_duplicate_json_keys(self):
+        path = self.write_json(
+            """{
+              "objective":"fixture","environment":"mock","version":"v1","builder":"builder-a",
+              "criteria":[{"id":"C1","expected":"one","actual":"one","status":"fail","status":"pass","evidence":"mock.log"}],
+              "review_required":true,
+              "review":{"reviewer":"reviewer-b","status":"reject","status":"accept","evidence":"review.md"},
+              "irreversible":false
+            }"""
+        )
+        result = run_cli(path)
+        self.assertEqual(result.returncode, 1)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "blocked")
+        self.assertTrue(any("duplicate JSON key" in error for error in payload["errors"]))
+        self.assertEqual(result.stderr, "")
+
+    def test_missing_argument(self):
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 1)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "blocked")
+        self.assertEqual(result.stderr, "")
+
+    def test_invalid_json(self):
+        path = self.write_json("not json")
+        result = run_cli(path)
+        self.assertEqual(result.returncode, 1)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "blocked")
+        self.assertEqual(result.stderr, "")
+
+    def test_missing_file(self):
+        result = run_cli("/no/such/prooflab-evidence.json")
+        self.assertEqual(result.returncode, 1)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "blocked")
+        self.assertEqual(result.stderr, "")
+
+    def test_deeply_nested_json(self):
+        depth = sys.getrecursionlimit() + 50
+        path = self.write_json('{"a":' * depth + "null" + "}" * depth)
+        result = run_cli(path)
+        self.assertEqual(result.returncode, 1)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "blocked")
+        self.assertTrue(payload["errors"])
+        self.assertEqual(result.stderr, "")
+
+
+if __name__ == "__main__":
+    unittest.main()
