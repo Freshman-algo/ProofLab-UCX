@@ -9,8 +9,10 @@
     "defaultPrompt": [
       "Research this material. Extract claims, promising features and tests.",
       "Build a proof plan, then independently review the evidence.",
+      "This prototype looks done. Check whether it is ready for real users.",
       "Turn the business problem into a measurable experiment."
     ],
+    "onboardingSkill": "./skills/prooflab-operator/SKILL.md",
     "developerName": "Uche Labs",
     "displayName": "ProofLab",
     "logo": "./assets/prooflab.svg",

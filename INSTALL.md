@@ -79,6 +79,26 @@ claude plugin validate .
 
 Then start a session and invoke a skill such as `/prooflab:proof-plan`. If the CLI is not installed, copy each `skills/<name>` folder into `.claude/skills/` or `~/.claude/skills/` and confirm the skill appears in the `/` menu.
 
+## VS Code and GitHub Copilot
+
+VS Code can load Agent Skills from a skills folder. This repository is not a VS Code extension.
+
+1. Copy each `skills/<name>` folder into the project's `.github/skills/` directory, or into the personal skills folder your harness documents.
+2. Keep the folder name the same as the skill `name`.
+
+Verification:
+
+```sh
+python3 scripts/verify_install.py
+test -f skills/prooflab-operator/SKILL.md
+```
+
+Then ask the signup-form question. Confirm the agent can read `skills/production-readiness/SKILL.md`.
+
+## After install
+
+Read [USAGE.md](USAGE.md) for the first prompt, the production-readiness prompt, and the plain-English checker command.
+
 ## MCP
 
 ProofLab is not an MCP server. There is no `mcp.json`, no MCP tool, and no credential to configure. An MCP-capable host can still read the skills as files or as an installed plugin.
