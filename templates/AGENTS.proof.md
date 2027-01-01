@@ -4,6 +4,12 @@ Copy this block into a project's `AGENTS.md` when Codex or Cursor should prove c
 
 ProofLab checkout: set `PROOFLAB_ROOT` to the local ProofLab repository.
 
+## Handoff
+
+Start here: read `docs/STATUS.md`. If that file does not exist, copy `templates/STATUS.template.md` from the ProofLab checkout.
+
+End of session: update `docs/STATUS.md` and the knowledge records. Record the date, commit, proven items, unproven items, and next steps. Do not invent a passing check.
+
 ## Before saying done
 
 1. Name the claim in one sentence.

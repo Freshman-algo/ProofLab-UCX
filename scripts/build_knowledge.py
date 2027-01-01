@@ -130,6 +130,20 @@ RECORDS = [
         "response": "No. TRADEMARK.md says those are names used by the owner and does not claim that either name is registered.",
     },
     {
+        "id": "status-handoff",
+        "kind": "howto",
+        "source_path": "docs/STATUS.md",
+        "instruction": "Where should an agent start, and what should it update at the end of a session?",
+        "response": "Start here: read docs/STATUS.md. End of session: update docs/STATUS.md and the knowledge records. Record only checks that actually ran.",
+    },
+    {
+        "id": "status-template",
+        "kind": "howto",
+        "source_path": "templates/STATUS.template.md",
+        "instruction": "What handoff file can another project reuse?",
+        "response": "Copy templates/STATUS.template.md to that project's docs/STATUS.md. Fill in the date, commit, proven items, unproven items, next steps, and session log.",
+    },
+    {
         "id": "agents-md-codex",
         "kind": "howto",
         "source_path": "AGENTS.md",

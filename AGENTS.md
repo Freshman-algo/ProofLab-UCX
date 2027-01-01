@@ -4,7 +4,11 @@ ProofLab is for vibe coders: a prototype is easy, production is hard. It is also
 
 Read the cited files. Do not invent results. Report only checks that actually ran.
 
+Start here: read `docs/STATUS.md`.
+
 ## What to read
+
+- Handoff status: `docs/STATUS.md`
 
 - How-to index: `docs/howto/README.md`
 - Install: `docs/howto/install.md`
@@ -54,6 +58,7 @@ python scripts/validate_knowledge.py
 - Keep the MIT `LICENSE` unchanged unless the owner chooses a new license.
 - Keep the copyright headers on source files.
 - Add a knowledge record for each lesson, then run `python3 scripts/build_knowledge.py` and `python3 scripts/validate_knowledge.py`.
+- End of session: update `docs/STATUS.md` and the knowledge records.
 
 ## Limits
 
