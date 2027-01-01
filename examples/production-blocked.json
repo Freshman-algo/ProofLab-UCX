@@ -20,6 +20,12 @@
   },
   "irreversible": false,
   "production_required": true,
+  "scope": {
+    "accounts": true,
+    "public_endpoint": true,
+    "persistent_data": true,
+    "payments": false
+  },
   "production": {
     "tests": {
       "status": "not-run",

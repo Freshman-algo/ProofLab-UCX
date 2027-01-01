@@ -33,6 +33,13 @@ PRODUCTION_GATES = (
     "deploy",
     "rollback",
 )
+SCOPE_GATES = {
+    "accounts": "auth",
+    "public_endpoint": "rate_limits",
+    "persistent_data": "backups",
+    "payments": "payments_safety",
+}
+ALLOWED_GATES = PRODUCTION_GATES + tuple(SCOPE_GATES.values())
 
 
 def nonempty(value):
@@ -159,23 +166,46 @@ def validate_production(record):
         errors.append("production gates require production_required true")
     if flag is True and record.get("review_required") is not True:
         errors.append("production readiness requires review")
+    required = list(PRODUCTION_GATES)
+    if flag is True:
+        scope = record.get("scope")
+        if not isinstance(scope, dict):
+            errors.append(
+                "production readiness requires scope.accounts, scope.public_endpoint, "
+                "scope.persistent_data and scope.payments as explicit booleans"
+            )
+        else:
+            for key, gate in SCOPE_GATES.items():
+                if type(scope.get(key)) is not bool:
+                    errors.append(f"scope.{key} must be explicit boolean")
+                elif scope.get(key) is True:
+                    required.append(gate)
     if not isinstance(production, dict):
         errors.append("production readiness gates missing")
         return errors
-    for gate in PRODUCTION_GATES:
-        item = production.get(gate)
-        if not isinstance(item, dict):
-            errors.append(f"production gate {gate}: missing")
-            continue
-        if item.get("status") != "pass":
-            errors.append(status_error(f"production gate {gate}", item.get("status"), "pass"))
-        if not filled(item.get("evidence")):
-            errors.append(f"production gate {gate}: missing or placeholder evidence")
-        if not filled(item.get("check")):
-            errors.append(f"production gate {gate}: missing or placeholder check")
-    extra = sorted(set(production) - set(PRODUCTION_GATES))
+    for gate in required:
+        errors.extend(validate_gate(production, gate))
+    for gate in ALLOWED_GATES:
+        if gate not in required and gate in production:
+            errors.extend(validate_gate(production, gate))
+    extra = sorted(set(production) - set(ALLOWED_GATES))
     if extra:
         errors.append("unknown production gates: " + ", ".join(extra))
+    return errors
+
+
+def validate_gate(production, gate):
+    errors = []
+    item = production.get(gate)
+    if not isinstance(item, dict):
+        errors.append(f"production gate {gate}: missing")
+        return errors
+    if item.get("status") != "pass":
+        errors.append(status_error(f"production gate {gate}", item.get("status"), "pass"))
+    if not filled(item.get("evidence")):
+        errors.append(f"production gate {gate}: missing or placeholder evidence")
+    if not filled(item.get("check")):
+        errors.append(f"production gate {gate}: missing or placeholder check")
     return errors
 
 
@@ -225,6 +255,22 @@ def load_record(path):
         raise ValueError(f"evidence file is not valid JSON: {exc}") from exc
 
 
+def plain_report(errors, record=None):
+    lines = ["ProofLab report"]
+    if isinstance(record, dict) and nonempty(record.get("objective")):
+        lines.append(f"Objective: {record.get('objective').strip()}")
+    if errors:
+        lines.append("Verdict: Not ready for review")
+        lines.append("Blocked because:")
+        lines.extend(f"- {error}" for error in errors)
+        lines.append("Next: fix the first blocker, then run the checker again.")
+    else:
+        lines.append("Verdict: Structure is ready for review")
+        lines.append("This does not prove the evidence is true or that the app is safe to ship.")
+    lines.append("Limitation: Does not establish evidence authenticity, independence, authorization or outcome.")
+    return "\n".join(lines)
+
+
 def result_payload(errors, record=None):
     review_skipped = (
         isinstance(record, dict)
@@ -240,18 +286,44 @@ def result_payload(errors, record=None):
     }
 
 
+def parse_args(argv):
+    fmt = "json"
+    path = None
+    args = list(argv[1:])
+    while args:
+        item = args.pop(0)
+        if item in ("--format", "-f"):
+            if not args:
+                raise ValueError("provide --format json or --format text")
+            fmt = args.pop(0)
+        elif item.startswith("-"):
+            raise ValueError(f"unknown option {item}")
+        elif path is None:
+            path = item
+        else:
+            raise ValueError("provide exactly one evidence.json path")
+    if path is None:
+        raise ValueError("provide exactly one evidence.json path")
+    if fmt not in ("json", "text"):
+        raise ValueError("format must be json or text")
+    return path, fmt
+
+
 def main():
     record = None
+    fmt = "json"
     try:
-        if len(sys.argv) != 2:
-            raise ValueError("provide exactly one evidence.json path")
-        record = load_record(sys.argv[1])
+        path, fmt = parse_args(sys.argv)
+        record = load_record(path)
         errors = validate(record)
     except RecursionError:
         errors = ["JSON is nested too deeply"]
     except (OSError, ValueError, UnicodeError) as exc:
         errors = [str(exc)]
-    print(json.dumps(result_payload(errors, record), indent=2))
+    if fmt == "text":
+        print(plain_report(errors, record))
+    else:
+        print(json.dumps(result_payload(errors, record), indent=2))
     return int(bool(errors))
 
 

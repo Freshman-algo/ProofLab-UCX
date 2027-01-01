@@ -9,10 +9,17 @@ Use this for a vibe-coded or AI-assisted prototype that already demos the happy 
 | logging | Failures leave a redacted, timestamped record an operator can find | `print` of request bodies, or no logs |
 | deploy | The release target, version, config and health check are named and evidenced | Works on the builder preview only |
 | rollback | A previous version or undo path is identified and rehearsed or explicitly blocked | No way back after a bad deploy |
+| auth | If the app has accounts, unsigned or wrong-user access is rejected on the server | Hidden button, no session check |
+| rate_limits | If the app has a public endpoint, repeated abuse is limited | Unlimited signup, login or payment attempts |
+| backups | If the app stores persistent data, a restore was rehearsed or explicitly blocked | No backup, or backup never restored |
+| payments_safety | If the app takes payments, charges are idempotent, amounts match, and retries cannot double-charge | Retry after timeout creates a second charge |
 
-Also check, when relevant:
-- Accounts: sign up, sign in, reset, sign out, delete.
-- Authorization: the server or database enforces access; a hidden button is not a lock.
-- Data rules: every private table or endpoint has an access check.
+Declare scope in the evidence record:
+- `scope.accounts`
+- `scope.public_endpoint`
+- `scope.persistent_data`
+- `scope.payments`
+
+Each must be an explicit boolean. A true flag makes the matching extra gate required.
 
 Status values: `pass`, `fail`, `not-run`, `blocked`. Unknown is not pass.

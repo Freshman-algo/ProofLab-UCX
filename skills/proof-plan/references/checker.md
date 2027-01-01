@@ -1,6 +1,7 @@
 # Optional local evidence-record checker
 When a shell is available and the user authorizes a local proof workflow, run the bundled Python 3 standard-library checker as:
 python3 path/to/scripts/validate_proof.py evidence.json
+python3 path/to/scripts/validate_proof.py evidence.json --format text
 It checks record completeness, required statuses, internal consistency and obvious placeholders. Exit 0 means structurally ready for a review, not true or factually verified. Exit 1 means blockers or malformed evidence. It cannot inspect real screenshots/logs, verify independence, validate approvals, or decide to take action. Resolve evidence in its original source separately.
 
 The checker rejects:
@@ -11,6 +12,8 @@ The checker rejects:
 - irreversible work unless `approval.status` is exactly `approved` with non-empty scope and evidence
 - self-review that differs from the builder only by case, spacing, punctuation or format characters
 - `production_required` true unless review is required and the six production gates (`tests`, `secrets`, `error_handling`, `logging`, `deploy`, `rollback`) are present, marked `pass`, and carry a non-placeholder check and evidence pointer
+- `production_required` true unless `scope.accounts`, `scope.public_endpoint`, `scope.persistent_data` and `scope.payments` are explicit booleans
+- a true scope flag unless the matching extra gate is present and passed: `auth`, `rate_limits`, `backups` or `payments_safety`
 - symlink paths, directories, files over 1 MiB, and files that are not UTF-8 or UTF-16 JSON
 
 Status values are exact and case-sensitive: criterion `pass`, review `accept`, approval `approved`. `PASS` is blocked.

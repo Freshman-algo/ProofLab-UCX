@@ -159,6 +159,12 @@ class TestProof(unittest.TestCase):
     def production_sample(self):
         record = sample()
         record["production_required"] = True
+        record["scope"] = {
+            "accounts": False,
+            "public_endpoint": False,
+            "persistent_data": False,
+            "payments": False,
+        }
         record["production"] = {
             gate: {"status": "pass", "check": f"{gate} checked", "evidence": f"{gate}.log"}
             for gate in (
@@ -193,6 +199,30 @@ class TestProof(unittest.TestCase):
         errors = validate(record)
         self.assertTrue(any("production gate rollback" in error for error in errors))
 
+    def test_production_requires_scope(self):
+        record = self.production_sample()
+        del record["scope"]
+        errors = validate(record)
+        self.assertTrue(any("scope.accounts" in error for error in errors))
+
+    def test_accounts_require_auth_gate(self):
+        record = self.production_sample()
+        record["scope"]["accounts"] = True
+        errors = validate(record)
+        self.assertTrue(any("production gate auth: missing" in error for error in errors))
+        record["production"]["auth"] = {
+            "status": "pass",
+            "check": "unsigned request rejected",
+            "evidence": "auth.log",
+        }
+        self.assertEqual(validate(record), [])
+
+    def test_payments_require_payments_safety_gate(self):
+        record = self.production_sample()
+        record["scope"]["payments"] = True
+        errors = validate(record)
+        self.assertTrue(any("production gate payments_safety: missing" in error for error in errors))
+
 
 class TestCli(unittest.TestCase):
     def write_json(self, payload):
@@ -210,6 +240,18 @@ class TestCli(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         payload = json.loads(result.stdout)
         self.assertEqual(payload["status"], "structure_ready_for_review")
+        self.assertEqual(result.stderr, "")
+
+    def test_text_report(self):
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), str(ROOT / "examples" / "blocked.json"), "--format", "text"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Verdict: Not ready for review", result.stdout)
+        self.assertIn("Blocked because:", result.stdout)
         self.assertEqual(result.stderr, "")
 
     def test_blocked_example(self):
