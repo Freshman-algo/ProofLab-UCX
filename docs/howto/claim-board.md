@@ -30,6 +30,7 @@ A claim with no evidence cannot stay `SUPPORTED`. `claim_row()` rewrites that ca
 - A done record with `valid=1` and `reason=ok` can support that tester-trace claim. That does not prove live execution.
 - An invalid done record makes the tester-trace claim `CONTRADICTED`.
 - If `QUALIFICATION.md` says the current tree is pending requalification, "The current Razor tree is fully qualified" is `CONTRADICTED`.
+- If the record says the tree is fully qualified, the claim is `SUPPORTED` only when the named commit is in the Razor checkout and `.mq5`, `.mqh`, `.ini`, and `.set` files still match that commit. Docs-only drift is accepted. An engine-file change is `CONTRADICTED` and needs requalification. If the commit or git comparison is missing, the claim stays `UNPROVEN`.
 - "Razor executes safely" stays `UNPROVEN` when only tester or qualification text is present. The code treats live or demo safety as outside that record.
 - Gate JSON with `"decision": "STOP"` supports "UcheX gate says STOP". `"GO"` contradicts that claim. If `lab/gate.py` cannot run, the claim is `UNPROVEN` and the reason states the failure and `--uchex-python`.
 - A CI claim is `UNPROVEN` when no CI record is supplied. `success` supports the recorded-run claim. `failure`, `cancelled`, `timed_out`, and `startup_failure` contradict it.

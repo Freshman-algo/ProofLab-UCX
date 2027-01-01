@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.4 - 2027-01-01
+
+Qualification drift check after 0.7.3. This version is not a GitHub Release and is not listed on a plugin marketplace.
+
+- Mark "The current Razor tree is fully qualified" SUPPORTED only when the named qualified commit is present and `.mq5`/`.mqh`/`.ini`/`.set` files still match that commit.
+- Accept docs-only drift. An engine-file change means the tree needs requalification.
+
 ## 0.7.3 - 2027-01-01
 
 Claim-board interpreter fix after 0.7.2. This version is not a GitHub Release and is not listed on a plugin marketplace.

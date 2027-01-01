@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -155,7 +156,49 @@ def score_rx2_traces(folder, revision_prefix=""):
     )
 
 
-def score_qualification(path):
+ENGINE_SUFFIXES = (".mq5", ".mqh", ".ini", ".set")
+QUALIFIED_COMMIT = re.compile(
+    r"fully qualified.{0,120}`([0-9a-f]{7,40})`",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def parse_qualified_commit(text):
+    match = QUALIFIED_COMMIT.search(text)
+    return match.group(1) if match else ""
+
+
+def git_output(razor, args):
+    result = subprocess.run(
+        ["git", "-C", str(razor), *args],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return result.returncode, result.stdout.strip(), result.stderr.strip()
+
+
+def engine_paths_changed(razor, commit):
+    code, _, err = git_output(razor, ["rev-parse", "--verify", f"{commit}^{{commit}}"])
+    if code != 0:
+        return None, f"qualified commit {commit} is not in the Razor checkout ({err or 'git rev-parse failed'})"
+    code, out, err = git_output(
+        razor,
+        ["diff", "--name-only", commit, "--", "*.mq5", "*.mqh", "*.ini", "*.set"],
+    )
+    if code != 0:
+        return None, f"git diff against {commit} failed ({err or 'unknown error'})"
+    changed = [line for line in out.splitlines() if line.strip()]
+    code, untracked, err = git_output(razor, ["ls-files", "--others", "--exclude-standard"])
+    if code != 0:
+        return None, f"git ls-files failed ({err or 'unknown error'})"
+    for line in untracked.splitlines():
+        if line.endswith(ENGINE_SUFFIXES):
+            changed.append(line)
+    return changed, ""
+
+
+def score_qualification(path, razor=None):
     if not path or not Path(path).is_file() or Path(path).is_symlink():
         missing = [evidence_item("qualification", "missing", path=path or "", detail="QUALIFICATION.md")]
         return [
@@ -176,12 +219,18 @@ def score_qualification(path):
         ]
     text = read_text(path)
     pending = "pending requalification" in text.lower()
+    stated_qualified = "fully qualified" in text.lower() and not pending
+    qualified_commit = parse_qualified_commit(text)
     no_trade = "NO TRADE" in text or "does not authorize live" in text.lower()
     round_failed = "The round failed overall" in text
     interesting = [
         line.strip()
         for line in text.splitlines()
-        if line.strip() and any(token in line.lower() for token in ("pending requalification", "no trade", "does not authorize", "failed overall"))
+        if line.strip()
+        and any(
+            token in line.lower()
+            for token in ("pending requalification", "fully qualified", "no trade", "does not authorize", "failed overall")
+        )
     ]
     quote = " | ".join(interesting[:3]) or next((line.strip() for line in text.splitlines() if line.strip()), "")
     quote = quote.replace("**", "")
@@ -197,6 +246,52 @@ def score_qualification(path):
                 evidence,
             )
         )
+    elif stated_qualified:
+        razor_root = Path(razor) if razor else Path(path).resolve().parents[1]
+        if not qualified_commit:
+            claims.append(
+                claim_row(
+                    "razor-current-tree-qualified",
+                    "The current Razor tree is fully qualified",
+                    "UNPROVEN",
+                    "The qualification record says fully qualified, but it does not name the qualified commit.",
+                    evidence,
+                )
+            )
+        else:
+            changed, failure = engine_paths_changed(razor_root, qualified_commit)
+            if failure:
+                claims.append(
+                    claim_row(
+                        "razor-current-tree-qualified",
+                        "The current Razor tree is fully qualified",
+                        "UNPROVEN",
+                        failure,
+                        evidence,
+                    )
+                )
+            elif changed:
+                preview = ", ".join(changed[:6])
+                claims.append(
+                    claim_row(
+                        "razor-current-tree-qualified",
+                        "The current Razor tree is fully qualified",
+                        "CONTRADICTED",
+                        f"Engine files changed since qualified commit {qualified_commit}: {preview}. The tree needs requalification.",
+                        evidence + [evidence_item("qualification", "mismatch", path=razor_root, detail=preview)],
+                    )
+                )
+            else:
+                claims.append(
+                    claim_row(
+                        "razor-current-tree-qualified",
+                        "The current Razor tree is fully qualified",
+                        "SUPPORTED",
+                        f"Qualification names {qualified_commit}, and .mq5/.mqh/.ini/.set files match that commit. Docs-only drift is accepted. This is tester qualification, not live approval.",
+                        evidence + [evidence_item("qualification", "present", path=razor_root, detail=f"engine files match {qualified_commit}")],
+                        scope="Strategy Tester qualification only",
+                    )
+                )
     else:
         claims.append(
             claim_row(
@@ -469,7 +564,7 @@ def build_project_board(razor=None, uchex=None, evidence=None, ci=None, sources=
     source_rows = []
     trace_folder = find_trace_folder(evidence)
     claims.append(score_rx2_traces(trace_folder, revision_prefix=revision_prefix))
-    claims.extend(score_qualification(find_qualification(razor, evidence)))
+    claims.extend(score_qualification(find_qualification(razor, evidence), razor=razor))
     if uchex:
         payload, gate_path, failure = run_gate(uchex, uchex_python)
         claims.append(score_gate(payload, gate_path, failure))
@@ -515,7 +610,7 @@ def evaluate_spec(spec, base_dir):
         elif kind == "qualification":
             path = item.get("path")
             resolved = (base_dir / path) if path and not Path(path).is_absolute() else path
-            claims.extend(score_qualification(resolved))
+            claims.extend(score_qualification(resolved, razor=item.get("razor")))
         elif kind == "gate_json":
             path = item.get("path")
             resolved = (base_dir / path) if path and not Path(path).is_absolute() else path

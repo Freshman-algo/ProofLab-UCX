@@ -130,6 +130,13 @@ RECORDS = [
         "response": "No. TRADEMARK.md says those are names used by the owner and does not claim that either name is registered.",
     },
     {
+        "id": "qualification-engine-match",
+        "kind": "rule",
+        "source_path": "scripts/claim_board.py",
+        "instruction": "When can the claim board mark the current Razor tree fully qualified as SUPPORTED?",
+        "response": "Only when QUALIFICATION.md names the qualified commit and the Razor .mq5, .mqh, .ini, and .set files still match that commit. Docs-only drift is accepted. An engine-file change needs requalification. Without that proof the claim is not SUPPORTED.",
+    },
+    {
         "id": "claim-safe-execution",
         "kind": "limit",
         "source_path": "scripts/claim_board.py",

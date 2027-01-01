@@ -156,6 +156,71 @@ class ClaimBoardTests(unittest.TestCase):
             detected = detect_uchex_python(root)
         self.assertEqual(detected, windows)
 
+    def init_razor_repo(self, folder, qualified_text):
+        root = Path(folder)
+        (root / "docs").mkdir()
+        (root / "Experts").mkdir()
+        (root / "docs" / "QUALIFICATION.md").write_text(qualified_text, encoding="utf-8")
+        (root / "Experts" / "MK1_Razor.mq5").write_text("// engine v1\n", encoding="utf-8")
+        subprocess.run(["git", "init"], cwd=root, check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.email", "fixture@example.invalid"], cwd=root, check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.name", "fixture"], cwd=root, check=True, capture_output=True)
+        subprocess.run(["git", "add", "."], cwd=root, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-m", "qualified engine"], cwd=root, check=True, capture_output=True)
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+        (root / "docs" / "QUALIFICATION.md").write_text(
+            qualified_text.replace("COMMIT", commit),
+            encoding="utf-8",
+        )
+        subprocess.run(["git", "add", "docs/QUALIFICATION.md"], cwd=root, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-m", "record qualification"], cwd=root, check=True, capture_output=True)
+        return root, commit
+
+    def test_docs_only_drift_keeps_qualification_supported(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, commit = self.init_razor_repo(
+                folder,
+                "# Qualification record\n\n**Current Razor tree is fully qualified on the PC Strategy Tester at `COMMIT`.**\n",
+            )
+            (root / "README.md").write_text("docs only\n", encoding="utf-8")
+            subprocess.run(["git", "add", "README.md"], cwd=root, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "docs only"], cwd=root, check=True, capture_output=True)
+            from claim_board import score_qualification
+
+            rows = score_qualification(root / "docs" / "QUALIFICATION.md", razor=root)
+        row = next(claim for claim in rows if claim["id"] == "razor-current-tree-qualified")
+        self.assertEqual(row["verdict"], "SUPPORTED")
+        self.assertIn(commit[:7], row["reason"])
+
+    def test_engine_change_requires_requalification(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, _commit = self.init_razor_repo(
+                folder,
+                "# Qualification record\n\n**Current Razor tree is fully qualified on the PC Strategy Tester at `COMMIT`.**\n",
+            )
+            (root / "Experts" / "MK1_Razor.mq5").write_text("// engine v2\n", encoding="utf-8")
+            from claim_board import score_qualification
+
+            rows = score_qualification(root / "docs" / "QUALIFICATION.md", razor=root)
+        row = next(claim for claim in rows if claim["id"] == "razor-current-tree-qualified")
+        self.assertEqual(row["verdict"], "CONTRADICTED")
+        self.assertIn("needs requalification", row["reason"])
+        self.assertNotEqual(row["verdict"], "SUPPORTED")
+
+    def test_fully_qualified_without_engine_proof_stays_unproven(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "QUALIFICATION.md"
+            path.write_text(
+                "# Qualification record\n\n**Current Razor tree is fully qualified on the PC Strategy Tester at `a7a85595`.**\n",
+                encoding="utf-8",
+            )
+            from claim_board import score_qualification
+
+            rows = score_qualification(path, razor=folder)
+        row = next(claim for claim in rows if claim["id"] == "razor-current-tree-qualified")
+        self.assertEqual(row["verdict"], "UNPROVEN")
+        self.assertNotEqual(row["verdict"], "SUPPORTED")
+
     def test_cli_uchex_python_option(self):
         with tempfile.TemporaryDirectory() as folder:
             uchex = self.write_fake_uchex(
