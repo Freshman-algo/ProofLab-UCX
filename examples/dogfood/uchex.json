@@ -1,0 +1,43 @@
+{
+  "objective": "Dogfood review of UcheX at f64663c",
+  "environment": "read-only Linux review of Freshman-algo/UcheX",
+  "version": "f64663c291bdc8c0c779f9952aeb99966fe81e54",
+  "builder": "prooflab-dogfood",
+  "criteria": [
+    {
+      "id": "gate-command-returns-stop",
+      "expected": "python3 -B lab/gate.py prints decision STOP",
+      "actual": "exit 1 with numpy trapezoid AttributeError",
+      "status": "fail",
+      "evidence": "examples/dogfood/uchex.md P0-1"
+    },
+    {
+      "id": "holdout-refusal",
+      "expected": "January 2027 window is refused",
+      "actual": "January 2027 window is refused",
+      "status": "pass",
+      "evidence": "examples/dogfood/uchex.md What was run: holdout refusal exit 2"
+    },
+    {
+      "id": "control-center-standalone",
+      "expected": "documented Control Center check runs from a standalone clone",
+      "actual": "exit 1 because gate_health was missing",
+      "status": "fail",
+      "evidence": "examples/dogfood/uchex.md P1-2"
+    },
+    {
+      "id": "real-revenue",
+      "expected": "real receipts verified",
+      "actual": "not measured",
+      "status": "not-run",
+      "evidence": "examples/dogfood/uchex.md P2-3; cash fixture is synthetic"
+    }
+  ],
+  "review_required": true,
+  "review": {
+    "reviewer": "prooflab-dogfood-review",
+    "status": "pending",
+    "evidence": "examples/dogfood/uchex.md verdict NOT PROVEN"
+  },
+  "irreversible": false
+}

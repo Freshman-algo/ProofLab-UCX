@@ -1,5 +1,7 @@
 # Dogfood: MK-1 Razor Agent EA
 
+Machine-readable evidence for the checker: [razor.json](razor.json). That record is blocked on purpose. It does not prove the later Razor tree.
+
 Read-only review of `Freshman-algo/MK-1-Razor-Agent-EA` at `e93e0b5c85f218a773f6e857c6343d7869aa55e4` (`Raise MaxSpread default to 300 and add entry trade guards`). Nothing was pushed to that repository.
 
 Razor is a private MQL5 trading EA and execution harness. The documented claim is tester-only, entries default off, and no live trading. ProofLab was applied as a production-readiness and proof review, adapted to a tester EA rather than a web app.

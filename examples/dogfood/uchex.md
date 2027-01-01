@@ -1,5 +1,7 @@
 # Dogfood: UcheX
 
+Machine-readable evidence for the checker: [uchex.json](uchex.json). That record is blocked on purpose. It does not prove the later UcheX tree.
+
 Read-only review of `Freshman-algo/UcheX` at `f64663c291bdc8c0c779f9952aeb99966fe81e54` (`Document the measured spread, RX2 report command, and the unchanged STOP gate.`). Nothing was pushed to that repository.
 
 UcheX is a private Python research lab with a stop-or-go gate, holdout seal, cash reconciliation, and a local Control Center. ProofLab was applied as a research-evidence and production-readiness review, adapted to a lab rather than a customer web app.

@@ -1,0 +1,43 @@
+{
+  "objective": "Dogfood review of MK-1 Razor Agent EA at e93e0b5c",
+  "environment": "read-only Linux review of Freshman-algo/MK-1-Razor-Agent-EA",
+  "version": "e93e0b5c85f218a773f6e857c6343d7869aa55e4",
+  "builder": "prooflab-dogfood",
+  "criteria": [
+    {
+      "id": "qualification-covers-current-commit",
+      "expected": "qualification record covers the current MaxSpread and guard change",
+      "actual": "qualification record still named 95dc18bf as the qualified baseline",
+      "status": "fail",
+      "evidence": "examples/dogfood/razor.md P0-1; docs/QUALIFICATION.md at the reviewed commit"
+    },
+    {
+      "id": "python-check-on-clean-machine",
+      "expected": "python3 -B research/check.py exits 0",
+      "actual": "exit 1 because pandas was not installed",
+      "status": "fail",
+      "evidence": "examples/dogfood/razor.md What was run"
+    },
+    {
+      "id": "mql5-compile-and-tester",
+      "expected": "Strategy Tester qualification rerun on the reviewed commit",
+      "actual": "not measured",
+      "status": "not-run",
+      "evidence": "examples/dogfood/razor.md: MQL5 compile and Strategy Tester runs were not executed"
+    },
+    {
+      "id": "live-trading-safety",
+      "expected": "live or demo execution proven safe",
+      "actual": "not measured",
+      "status": "not-run",
+      "evidence": "examples/dogfood/razor.md P2-3; tester qualification does not prove live trading"
+    }
+  ],
+  "review_required": true,
+  "review": {
+    "reviewer": "prooflab-dogfood-review",
+    "status": "pending",
+    "evidence": "examples/dogfood/razor.md verdict NOT PROVEN"
+  },
+  "irreversible": false
+}
