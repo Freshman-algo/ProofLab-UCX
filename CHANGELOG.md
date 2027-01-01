@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 - 2027-01-01
+
+Claim-board release after 0.6.1. This version is not a GitHub Release and is not listed on a plugin marketplace.
+
+- Add `scripts/claim_board.py` to score project claims against RX2 traces, qualification records, gate JSON, CI records, transcripts and articles.
+- A claim without evidence is UNPROVEN. A transcript or article can support a quote, not the underlying result.
+- Add the claim-board schema, fixture board, tests, and Control Center integration notes.
+
 ## 0.6.1 - 2027-01-01
 
 Dogfood and workflow release after 0.6.0. This version is not a GitHub Release and is not listed on a plugin marketplace.

@@ -10,6 +10,14 @@ ProofLab is a plugin of skills. After the host can read those skills, use it lik
 
 > Read `skills/production-readiness/SKILL.md`. This prototype looks done. Check tests, secrets, error handling, logging, deploy, rollback, and any auth, rate-limit, backup or payment risks. Give a NOT PROVEN verdict if a required gate was not run.
 
+## Score project claims
+
+```sh
+python3 scripts/claim_board.py examples/claim-board/board.json --format text
+```
+
+A claim without evidence prints UNPROVEN. A transcript quote can be checked against the transcript. That check does not prove the spoken result.
+
 ## Check an evidence file
 
 ```sh

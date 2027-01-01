@@ -56,13 +56,21 @@ For a plain-English checker verdict:
 python3 skills/proof-plan/scripts/validate_proof.py examples/production-blocked.json --format text
 ```
 
+To score project claims against local traces, gate output, CI records, transcripts and articles:
+
+```sh
+python3 scripts/claim_board.py examples/claim-board/board.json --format text
+```
+
+A claim without evidence is UNPROVEN. See [docs/CLAIM_BOARD.md](docs/CLAIM_BOARD.md).
+
 ## Contributing
 
 Start with one reproducible problem. Show a minimal failing case, a narrow change, the check that proves it, and remaining uncertainty. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Don't send private logs, prompts or credentials.
 
 ## Scope and limitations
 
-This is ProofLab 0.6.1. All examples are synthetic. The optional validator checks structure and internal consistency only. Workflow behavior can vary by model and host; the skills do not themselves enforce permissions, provide persistent memory, or guarantee correctness or profitability. Report only checks actually run. Host install layouts are documented; loading inside Codex, Cursor or Claude Code still needs the verification step on that host. GitHub repository description, topics and homepage are maintainer settings and are not changed by this tree.
+This is ProofLab 0.7.0. All examples are synthetic. The optional validator checks structure and internal consistency only. Workflow behavior can vary by model and host; the skills do not themselves enforce permissions, provide persistent memory, or guarantee correctness or profitability. Report only checks actually run. Host install layouts are documented; loading inside Codex, Cursor or Claude Code still needs the verification step on that host. GitHub repository description, topics and homepage are maintainer settings and are not changed by this tree.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
