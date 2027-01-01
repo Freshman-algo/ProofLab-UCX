@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.2 - 2027-01-01
+
+Documentation and knowledge-record release after 0.7.1. This version is not a GitHub Release and is not listed on a plugin marketplace.
+
+- Keep the existing MIT `LICENSE` unchanged.
+- Add `COPYRIGHT`, `NOTICE`, `TRADEMARK.md`, and `THIRD_PARTY.md`.
+- Add `docs/howto/`, `docs/DECISIONS.md`, and `docs/INVENTION_DISCLOSURE.md`.
+- Add knowledge records, a shared schema, a builder, and a validator that blocks secrets, emails, and account numbers.
+
 ## 0.7.1 - 2027-01-01
 
 Windows self-check fix after 0.7.0. This version is not a GitHub Release and is not listed on a plugin marketplace.

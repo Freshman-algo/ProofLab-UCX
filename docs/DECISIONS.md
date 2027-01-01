@@ -31,5 +31,8 @@ This list uses commit subjects and dates from `git log` on this repository. It d
 | 2027-01-01 | `4423eac` | Add a windows-latest CI job for the ProofLab self-check. |
 | 2027-01-01 | `a7bd8f1` | Add blocked dogfood evidence JSON the checker can validate. |
 | 2027-01-01 | `ba0de23` | Release ProofLab 0.7.1 with the Windows self-check notes. |
+| 2027-01-01 | `1284ef5` | Record the owner copyright notice and keep the existing MIT license. |
+| 2027-01-01 | `8660c72` | Add factual how-to runbooks, decision history, and an invention disclosure note. |
+| 2027-01-01 | `ce81536` | Add a knowledge-record schema, builder, and secret-blocking validator. |
 
 The MIT license was not changed after the initial commit. Relicensing remains the owner's choice.

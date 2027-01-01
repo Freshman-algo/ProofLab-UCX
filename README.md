@@ -70,7 +70,7 @@ Start with one reproducible problem. Show a minimal failing case, a narrow chang
 
 ## Scope and limitations
 
-This is ProofLab 0.7.1. On Windows, the symlink rejection test is skipped when the host cannot create a symlink. That skip is reported by the self-check and is not a blocked result. All examples are synthetic. The optional validator checks structure and internal consistency only. Workflow behavior can vary by model and host; the skills do not themselves enforce permissions, provide persistent memory, or guarantee correctness or profitability. Report only checks actually run. Host install layouts are documented; loading inside Codex, Cursor or Claude Code still needs the verification step on that host. GitHub repository description, topics and homepage are maintainer settings and are not changed by this tree.
+This is ProofLab 0.7.2. On Windows, the symlink rejection test is skipped when the host cannot create a symlink. That skip is reported by the self-check and is not a blocked result. All examples are synthetic. The optional validator checks structure and internal consistency only. Workflow behavior can vary by model and host; the skills do not themselves enforce permissions, provide persistent memory, or guarantee correctness or profitability. Report only checks actually run. Host install layouts are documented; loading inside Codex, Cursor or Claude Code still needs the verification step on that host. GitHub repository description, topics and homepage are maintainer settings and are not changed by this tree.
 
 How-to runbooks are in [docs/howto](docs/howto/README.md). Decision history is in [docs/DECISIONS.md](docs/DECISIONS.md).
 
