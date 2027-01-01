@@ -8,7 +8,7 @@ Five minutes, no account required.
 python3 scripts/self_check.py
 ```
 
-That command should exit 0.
+That command should exit 0. On Windows, a skipped symlink test is reported as skipped, not blocked.
 
 ## 2. Ask for a proof, not a demo
 

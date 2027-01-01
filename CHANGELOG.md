@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.1 - 2027-01-01
+
+Windows self-check fix after 0.7.0. This version is not a GitHub Release and is not listed on a plugin marketplace.
+
+- Skip the symlink rejection test when the host cannot create a symlink, including Windows without Developer Mode or admin rights.
+- Report skipped host-limited tests in `scripts/self_check.py` instead of treating them as blocked.
+- Add a `windows-latest` CI job.
+- Add machine-readable dogfood evidence JSON for the Razor and UcheX reviews. Those records stay blocked.
+
 ## 0.7.0 - 2027-01-01
 
 Claim-board release after 0.6.1. This version is not a GitHub Release and is not listed on a plugin marketplace.
