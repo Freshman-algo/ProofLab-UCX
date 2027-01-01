@@ -1,0 +1,21 @@
+{
+  "name": "prooflab",
+  "displayName": "ProofLab",
+  "description": "Research eliminates confident noise: turn sources into evidence, testable agent rules, independent reviews and measurable business outcomes.",
+  "version": "0.2.0",
+  "author": {
+    "name": "Uche Labs"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/Freshman-algo/ProofLab-UCX",
+  "logo": "./assets/prooflab.svg",
+  "keywords": [
+    "research",
+    "verification",
+    "agents",
+    "business",
+    "evidence",
+    "regression"
+  ],
+  "skills": "./skills"
+}
