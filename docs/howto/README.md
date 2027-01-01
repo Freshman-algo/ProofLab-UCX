@@ -10,3 +10,4 @@ These runbooks follow the current code and the existing root docs.
 - [Plugin use](plugin.md)
 - [Dogfood on Razor and UcheX](dogfood.md)
 - [Windows notes](windows.md)
+- [AGENTS.md and the proof template](agents.md)
